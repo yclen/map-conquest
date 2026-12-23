@@ -938,7 +938,7 @@ function bridgeUp(d, cancelled) {
   const st = game.bridgeStart;
   if (cancelled || !isSpan(game.tool) || st == null) { mouse.in = false; return; }
   if (game.tool === 'wall') {
-    const t = d.moved && mouse.in ? hoverTile() : null, p = t && t.i !== st ? wallPlan(st, t.i) : null, C = countryAt(st), miss = p && !p.why && missingFor(p.cost, C);
+    const t = d.moved && mouse.in ? hoverTile() : null, p = t && t.i !== st ? wallAim(st, t.i) : null, C = countryAt(st), miss = p && !p.why && missingFor(p.cost, C);
     if (!p) { game.bridgeStart = null; mouse.in = false; return d.moved ? undefined : toast(wallDrag); }   // (a tap, or back where it started: nothing)
     if (p.why || miss) return toast(`${p.why || `${C.short} doesn't have enough ${miss}: this wall costs ${fmtNum(p.cost.stone)} stone`}. Drag again, or tap Cancel.`);   // (the red one stays where you left it)
     mouse.in = false;

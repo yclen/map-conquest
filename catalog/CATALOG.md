@@ -353,14 +353,14 @@ Guns down enemy soldiers pushing into your land near it, by itself: half of an a
 <a id="wall"></a>
 ## Wall
 
-Drag a line across your own land. No other player's troops, trucks or bridges get through it, however many come, and mortars don't scratch it: only 5 missiles on one spot, or a nuclear bomb, open a gap. Damage doesn't mend. Your own troops, trucks, roads and rail go through. Troops walk round an open end, so run it from shore to shore. Rockets fly over it and boats can land behind it. 10 stone for every tile, at most 60 tiles at a time.
+Drag a line across your own land. No other player's troops, trucks or bridges get through it, however many come, and mortars don't scratch it: only 5 missiles on one spot, or a nuclear bomb, open a gap. Damage doesn't mend. Your own troops, trucks, roads and rail go through. Troops walk round an open end, so run it from shore to shore. Rockets fly over it and boats can land behind it. It bends round your cities, outside the land they protect, and round your buildings. 10 stone for every tile, at most 150 tiles at a time.
 
 - **Defined in:** `ITEMS.wall` in `prototype/items.js`
 - **Unlocks at:** 800 people
 - **Cost:** 10 stone
 - **Drawn looks:** Build menu `wall`
 - **Drawing:** walls.js: `drawWalls`, `drawWallTower`, `drawWallGate`, `drawWallDamage`
-- **Rules:** walls.js: `wallPlan`, `buildWall`, `wallStops`, `missileHitsWall`, `stoppedByWall`
+- **Rules:** walls.js: `wallPlan`, `wallRoute`, `wayRound`, `foeSide`, `buildWall`, `wallStops`, `missileHitsWall`, `stoppedByWall`
 - **Settings:** `CFG.wall`
 - **Note:** On the map it is drawn by code (walls.js), in each world's own stone (WALL_STONE), so a new picture only changes the icon.
 
