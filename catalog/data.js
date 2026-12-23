@@ -2800,7 +2800,7 @@ window.CATALOG = {
    "id": "wall",
    "name": "Wall",
    "group": "Weapons",
-   "about": "Drag a line across your own land. No other player's troops, trucks or bridges get through it, however many come, and mortars don't scratch it: only 5 missiles on one spot, or a nuclear bomb, open a gap. Damage doesn't mend. Your own troops, trucks, roads and rail go through. Troops walk round an open end, so run it from shore to shore. Rockets fly over it and boats can land behind it. It bends round your cities, outside the land they protect, and round your buildings. 10 stone for every tile, at most 150 tiles at a time.",
+   "about": "Drag a line across your own land. No other player's troops, trucks or bridges get through it, however many come, and mortars don't scratch it: only 5 missiles on one spot, or a nuclear bomb, open a gap. Damage doesn't mend. Your own troops, trucks, roads and rail go through. Troops walk round an open end, so run it from shore to shore. Rockets fly over it and boats can land behind it. It bends round your cities (outside the land they protect) and buildings, on the side nearest your line, and its ends snap to your other walls, the shore and the edge of the map. 10 stone for every tile, at most 150 tiles at a time.",
    "facts": [
     [
      "Unlocks at",
@@ -2834,7 +2834,8 @@ window.CATALOG = {
     "wallPlan",
     "wallRoute",
     "wayRound",
-    "foeSide",
+    "nearSide",
+    "snapEnds",
     "buildWall",
     "wallStops",
     "missileHitsWall",
@@ -2843,7 +2844,7 @@ window.CATALOG = {
    "settings": [
     {
      "key": "wall",
-     "value": "{ stone: 10, hits: 5, maxLen: 150, room: 0 }"
+     "value": "{ stone: 10, hits: 5, maxLen: 150, room: 0, snap: 4 }"
     }
    ],
    "table": null,
@@ -4562,7 +4563,8 @@ window.CATALOG = {
   "wallPlan": "walls.js",
   "wallRoute": "walls.js",
   "wayRound": "walls.js",
-  "foeSide": "walls.js",
+  "nearSide": "walls.js",
+  "snapEnds": "walls.js",
   "buildWall": "walls.js",
   "wallStops": "walls.js",
   "missileHitsWall": "walls.js",
@@ -4805,8 +4807,8 @@ window.CATALOG = {
   },
   {
    "key": "wall",
-   "value": "{ stone: 10, hits: 5, maxLen: 150, room: 0 }",
-   "about": "Walls: `stone` for every tile, at most `maxLen` new tiles at a time. `hits` missiles on one spot open a gap (damage never mends); a nuclear bomb takes every wall in its blast; mortars do nothing. It bends round the player's cities, just outside the land they protect; `room`: this many tiles further out (walls.js)."
+   "value": "{ stone: 10, hits: 5, maxLen: 150, room: 0, snap: 4 }",
+   "about": "Walls: `stone` for every tile, at most `maxLen` new tiles at a time. `hits` missiles on one spot open a gap (damage never mends); a nuclear bomb takes every wall in its blast; mortars do nothing. It bends round the player's cities, just outside the land they protect; `room`: this many tiles further out. An end that stops up to `snap` tiles short of another of their walls, a shore or the edge of the map is taken on to it (walls.js)."
   },
   {
    "key": "trainSpeed",

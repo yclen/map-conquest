@@ -286,8 +286,9 @@ const CFG = {
   bridge: { stone: 8, grow: 1, maxLen: 50 },
   // Walls: `stone` for every tile, at most `maxLen` new tiles at a time. `hits` missiles on one spot open a gap (damage never
   // mends); a nuclear bomb takes every wall in its blast; mortars do nothing.
-  // It bends round the player's cities, just outside the land they protect; `room`: this many tiles further out (walls.js).
-  wall: { stone: 10, hits: 5, maxLen: 150, room: 0 },
+  // It bends round the player's cities, just outside the land they protect; `room`: this many tiles further out. An
+  // end that stops up to `snap` tiles short of another of their walls, a shore or the edge of the map is taken on to it (walls.js).
+  wall: { stone: 10, hits: 5, maxLen: 150, room: 0, snap: 4 },
   trainSpeed: 12, shipSpeed: 9,
 
   expeditionSpeed: 18,         // tiles per second (autopilot only: the playtest bot's expeditions)

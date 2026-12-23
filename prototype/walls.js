@@ -38,26 +38,34 @@ function wallLine(a, c) {
   }
   return out;
 }
-// The wall from tile a to tile c: a straight run, bent round what is in its way (wallRoute, below). Water (and anything else that
-// isn't land) on the way is skipped: troops can't cross it either. { tiles, fresh, bad, cost, why, side, round, end }: fresh = the
-// tiles that get a new wall (and are paid for), bad = the ones it can't stand on, why = what's wrong when it can't be built,
-// round = the cities it bends round, side = the side of the line it bends to (1 or -1; 0: it passes no city), end = its last tile on land.
-// Worked out from the world alone, so it is the same on every screen. `side`: bend that way (the order carries what the player saw).
-function wallPlan(a, c, side = 0, held = 0) {
+// The wall from tile a to tile c: a straight run, bent round what is in its way (wallRoute, below), its ends snapped to what is near
+// them (snapEnds). Water (and anything else that isn't land) on the way is skipped: troops can't cross it either. { tiles, fresh, bad,
+// cost, why, round, cut, open, end }: fresh = the tiles that get a new wall (and are paid for), bad = the ones it can't stand on,
+// why = what's wrong when it can't be built, round = the cities it bends round, cut = the city whose zone it stops at, open = an end
+// that just can't close ({ tiles, text }), end = its last tile on land.
+// Worked out from the world and the two tiles alone, so it is the same on every screen, and what is built is what was shown.
+function wallPlan(a, c) {
   const w = worldOf(a), P = CFG.wall, docks = game.buildings.filter(b => b.type === 'dock');
-  const plan = (r, why) => {
-    const tiles = [...new Set(r.path)].filter(isLand), bad = new Set(r.bad), fresh = [];
-    why = why || r.why;
+  const cities = allCities().filter(b => isMine(b.i) && worldOf(b.i) === w), shut = i => wallShut(i, cities, docks);
+  const plan = (r, why = r.why) => {
+    let path = r.path, open = [];
+    if (!why && !r.bad) ({ path, open } = snapEnds(path, shut));
+    const tiles = [...new Set(path)].filter(isLand), bad = new Set(r.bad), fresh = [];
     for (const i of tiles) {
       const no = bad.has(i) ? null : wallBlock(i, docks);
       if (no) { bad.add(i); why = why || no; } else if (!wallAt[i] && !bad.has(i)) fresh.push(i);
     }
     why = why || (!tiles.length ? 'Walls go on land' : !fresh.length ? 'There is already a wall here'
       : fresh.length > P.maxLen ? `Too long: ${fresh.length} tiles (at most ${P.maxLen} at a time)` : null);
-    return { tiles, fresh, bad, cost: { stone: P.stone * fresh.length }, why, side: r.side || 0, round: r.round || [], cut: r.cut || null, end: tiles.length ? tiles[tiles.length - 1] : c };
+    // drawn to the water (or the edge) over a last strip that isn't theirs: say so
+    if (bad.size && bad.size <= 12 && !isLand(c) && [...bad].every(i => !isMine(i))) {
+      let k = tiles.length;
+      while (k && bad.has(tiles[k - 1])) k--;
+      if (tiles.length - k === bad.size) why = notYours(bad.size, brinkOf(c));
+    }
+    return { tiles, fresh, bad, cost: { stone: P.stone * fresh.length }, why, round: r.round || [], cut: r.cut || null, open, end: tiles.length ? tiles[tiles.length - 1] : c };
   };
   if (w !== worldOf(c)) return plan({ path: [] }, 'A wall can\'t run between two worlds');
-  const cities = allCities().filter(b => isMine(b.i) && worldOf(b.i) === w), shut = i => wallShut(i, cities, docks);
   let line = wallLine(pastShore(c, a, cities), pastShore(a, c, cities)), cut = null;
   if (!line.some(shut)) return plan({ path: line });
   // an end inside a city's zone (or on a building): the wall starts, or stops, where the line leaves it
@@ -70,16 +78,8 @@ function wallPlan(a, c, side = 0, held = 0) {
   }
   cut = zoneAt(k0 ? line[k0 - 1] : k1 < line.length - 1 ? line[k1 + 1] : a, cities);
   line = line.slice(k0, k1 + 1);
-  const runs = wallRuns(line, cities, shut), round = [...new Set(runs.flatMap(r => r.cities))];
-  if (!runs.length) return plan({ path: line, cut });
-  const go = s => plan({ ...wallRoute(line, runs, s, cities, docks), side: round.length ? s : 0, round, cut });
-  if (!round.length) return go(0);
-  if (side) return go(side > 0 ? 1 : -1);
-  const foe = foeSide(line[0], line[line.length - 1], round, held);
-  if (foe) return go(foe);
-  // no telling where they would come from: the shorter way (held: the way it goes now, unless the other is clearly shorter)
-  const l = go(1), r = go(-1), n = p => p.fresh.length + (p.why ? 1e6 : 0);
-  return held > 0 ? (n(r) < n(l) * 0.75 ? r : l) : held < 0 ? (n(l) < n(r) * 0.75 ? l : r) : n(r) < n(l) ? r : l;
+  const runs = wallRuns(line, cities, shut);
+  return plan({ ...(runs.length ? wallRoute(line, runs, a, c, cities, docks) : { path: line }), round: [...new Set(runs.flatMap(r => r.cities))], cut });
 }
 function wallBlock(i, docks) {
   if (!isMine(i)) return 'Walls go on your own land';
@@ -104,15 +104,21 @@ function zoneGroup(from, cities) {
   for (let q = 0; q < out.length; q++) for (const b of cities) if (!out.includes(b) && zonesMeet(out[q], b)) out.push(b);
   return out;
 }
-// Tile c, the end of a line from a. Drawn past a city to the shore in its zone, the line is taken on over the water to where the
-// zone ends: the wall then goes round the city down to the shore, and leaves no beach open. Else c itself.
+// Tile c, the end of a line from a. When it is inside a city's zone, but drawn past the city or near water, and the water isn't far
+// beyond the zone, the line is taken on to there: the wall then goes round the city down to the shore, and leaves no beach open.
+// Else c itself: the wall stops at the ring.
 function pastShore(a, c, cities) {
-  const z = zoneAt(c, cities), ax = a % W, ay = (a / W) | 0, dx = c % W - ax, dy = ((c / W) | 0) - ay, n = Math.max(Math.abs(dx), Math.abs(dy));
-  if (!z || !n || (c % W - z.i % W) * dx + (((c / W) | 0) - ((z.i / W) | 0)) * dy <= 0) return c;   // (not past the city yet: it stops at the ring)
-  for (let k = n + 1; ; k++) {
-    const x = ax + Math.round(dx * k / n), y = ay + Math.round(dy * k / n);
+  const z = zoneAt(c, cities), cx = c % W, cy = (c / W) | 0, ax = a % W, ay = (a / W) | 0, dx = cx - ax, dy = cy - ay, n = Math.max(Math.abs(dx), Math.abs(dy)), S = CFG.wall.snap;
+  if (!z || !n) return c;
+  let on = (cx - z.i % W) * dx + (cy - ((z.i / W) | 0)) * dy > 0;
+  for (let y = cy - S - 1; y <= cy + S + 1 && !on; y++) for (let x = cx - S - 1; x <= cx + S + 1; x++) if (inb(x, y) && !isLand(idx(x, y))) on = true;
+  if (!on) return c;
+  for (let k = n + 1, dry = 0; ; k++) {
+    const x = ax + Math.round(dx * k / n), y = ay + Math.round(dy * k / n), i = idx(x, y);
     if (!inb(x, y)) return c;
-    if (!zoneAt(idx(x, y), cities)) return isLand(idx(x, y)) ? c : idx(x, y);
+    if (zoneAt(i, cities)) { dry = 0; continue; }
+    if (!isLand(i)) return i;
+    if (++dry > S || !isMine(i)) return c;         // (land beyond the zone: the shore is too far, or not theirs)
   }
 }
 // The stretches of the line that need a way round: [{ s, e, cities }], from its tile s to its tile e (both clear). Two stretches
@@ -130,34 +136,27 @@ function wallRuns(line, cities, shut) {
   }
   return runs;
 }
-// Which side of the line from a to c do they come from? The side with the land nearest these cities that isn't the player's and
-// touches theirs (1 or -1), or 0 when neither is clearly nearer. `held`: the side the wall on the screen bends to now, only left
-// for one that is clearly right.
-function foeSide(a, c, cities, held = 0) {
-  const ax = a % W, ay = (a / W) | 0, dx = c % W - ax, dy = ((c / W) | 0) - ay, me = PID + 1, near = { 1: Infinity, '-1': Infinity };
+// Which side of the line drawn from a to c does the wall go round these cities? The nearer one: a line left of a city's middle goes
+// round its left. (Several gone round as one: the side they stick out less to.) 1 or -1. Dead through the middle: the top of the map,
+// or the left when the line runs straight up or down.
+function nearSide(a, c, cities) {
+  const ax = a % W, ay = (a / W) | 0, dx = c % W - ax, dy = ((c / W) | 0) - ay, len = Math.sqrt(dx * dx + dy * dy) || 1;
+  let more = -Infinity, less = -Infinity;          // how far their zones reach to side 1 and to side -1
   for (const b of cities) {
-    const bx = b.i % W, by = (b.i / W) | 0, Z = zoneOf(b), R = Z + 60, w = worldOf(b.i);
-    for (let y = Math.max(w.y0, by - R); y <= Math.min(w.y0 + w.size - 1, by + R, H - 1); y++) for (let x = Math.max(w.x0, bx - R); x <= Math.min(w.x0 + w.size - 1, bx + R, W - 1); x++) {
-      const i = idx(x, y);
-      if (owner[i] === me || !isLand(i)) continue;
-      if (!(x > 0 && owner[i - 1] === me || x < W - 1 && owner[i + 1] === me || y > 0 && owner[i - W] === me || y < H - 1 && owner[i + W] === me)) continue;
-      const at = dx * (y - ay) - dy * (x - ax), s = at > 0 ? 1 : -1;
-      if (!at) continue;
-      const d = Math.sqrt((x - bx) ** 2 + (y - by) ** 2) - Z;
-      if (d < near[s]) near[s] = d;
-    }
+    const off = (dx * (((b.i / W) | 0) - ay) - dy * (b.i % W - ax)) / len, R = zoneOf(b);
+    more = Math.max(more, R + off); less = Math.max(less, R - off);
   }
-  const l = near[1], r = near[-1], best = Math.min(l, r);
-  if (best === Infinity) return 0;
-  const s = l < r ? 1 : -1, sure = Math.max(3, best * 0.15) * (held && s !== held ? 2 : 1);
-  return Math.abs(l - r) > sure ? s : 0;
+  if (Math.abs(more - less) > 1e-6) return more < less ? 1 : -1;
+  return dx ? (dx > 0 ? -1 : 1) : dy > 0 ? 1 : -1;
 }
-// The line with every run in it replaced by the shortest way round, on side `side` of the cities. { path, bad, why }
-function wallRoute(line, runs, side, cities, docks) {
-  const path = [], bad = [];
+// The line with every run in it replaced by the shortest way round: past cities on the side nearest the line as drawn, from a to c.
+// { path, why, bad }: bad = what it can't get round (null: nothing)
+function wallRoute(line, runs, a, c, cities, docks) {
+  const path = [];
+  let bad = null;
   let why = null, at = 0;
   for (const r of runs) {
-    const way = wayRound(line, r, side, cities, docks);
+    const way = wayRound(line, r, r.cities.length ? nearSide(a, c, r.cities) : 0, cities, docks);
     if (way) {
       // it leaves the line where it first touches it, and joins it again where it last does: no dead ends in the corners
       const next = runs[runs.indexOf(r) + 1], [j0, k0] = meets(way, line.slice(at, r.s + 1)), [j1, k1] = meets(way.slice(j0).reverse(), line.slice(r.e, next ? next.s + 1 : line.length).reverse());
@@ -166,13 +165,13 @@ function wallRoute(line, runs, side, cities, docks) {
       at = end - k1;
       if (r.cities.length && !why && way.some(i => isLand(i) && !isMine(i))) {
         const b = r.cities.reduce((p, q) => zoneOf(q) > zoneOf(p) ? q : p);
-        why = `No room to go round your ${cityName(b)}: its zone reaches your border. Take more land there first`;
+        why = `No room to go round your ${cityName(b)} on this side: its zone reaches your border. Take land there, or draw past its other side`;
       }
     } else {
       const stuck = line.slice(r.s, r.e);
       path.push(...line.slice(at, r.s), ...stuck);
       at = r.e;
-      bad.push(...stuck.filter(i => wallShut(i, cities, docks)));
+      (bad = bad || []).push(...stuck.filter(i => wallShut(i, cities, docks)));
       why = why || (r.cities.length ? `No way round your ${cityName(r.cities[0])} from here` : 'No way round the buildings here');
     }
   }
@@ -275,10 +274,86 @@ function wayRound(line, r, side, cities, docks) {
   }
   return out;
 }
-function buildWall(st, i, side) {
+
+// ---------- the ends (part of the shared sim) ----------
+// Troops go from tile to tile sideways or up and down, over land only (stepPush, claim in countries.js): not over water, lava, the ice
+// at the rim or the edge of the map, and only over water where there is a bridge. So an end is closed when its last tile touches, by
+// a side or a corner, another wall of the same player or such a barrier. One that stops up to CFG.wall.snap tiles short is taken on
+// to it. (A pond is no barrier: they walk round it.)
+const POND = 60;                                   // fewer tiles of water than this
+const brinkOf = i => biome[i] === WALL || biome[i] === VOID ? 'the edge of the map' : biome[i] === LAVA ? 'the lava' : 'the shore';
+const notYours = (n, what) => `The last ${n === 1 ? 'tile' : `${n} tiles`} to ${what} ${n === 1 ? 'isn\'t' : 'aren\'t'} your land: the wall can't close there until you take ${n === 1 ? 'it' : 'them'}`;
+// { path, open }: the path with both ends taken on to what is near them, and the ends that can't be ({ tiles, text })
+function snapEnds(path, shut) {
+  const ponds = new Map(), open = [];              // (tile -> is it part of a barrier?)
+  const barrier = i => {
+    if (isLand(i)) return false;
+    if (ponds.has(i)) return ponds.get(i);
+    const q = [i], seen = new Set(q);
+    for (let k = 0; k < q.length && q.length < POND; k++) for (const [dx, dy] of DIRS4) {
+      const x = q[k] % W + dx, y = ((q[k] / W) | 0) + dy;
+      if (!inb(x, y)) { q.length = POND; break; }
+      const n = idx(x, y);
+      if (!isLand(n) && !seen.has(n)) { seen.add(n); q.push(n); }
+    }
+    const big = q.length >= POND;
+    for (const n of seen) ponds.set(n, big);
+    return big;
+  };
+  const go = end => {                              // (end: the path from its far end to this one)
+    const s = snapEnd(end, shut, barrier);
+    if (s && s.text) open.push(s);
+    return s && s.add ? s.add : [];
+  };
+  const first = go([...path].reverse()).reverse();
+  path = [...first, ...path];
+  return { path: [...path, ...go(path)], open };
+}
+// What the last tile of a path is taken on to: { add: the tiles that close it }, { tiles, text } with it when it can't be closed, or
+// null: it is closed already, or nothing is near. (An end at a pond is told of too: it looks closed, and isn't.)
+function snapEnd(path, shut, barrier) {
+  const S = CFG.wall.snap, land = path.filter(isLand), e = land[land.length - 1];
+  if (e === undefined || !isLand(path[path.length - 1]) && barrier(path[path.length - 1])) return null;   // (drawn right to the water)
+  const ex = e % W, ey = (e / W) | 0, path0 = new Set(path), wall = i => wallAt[i] > 0 && isMine(i);
+  if (wall(e) && land.length > 1 && !wall(land[land.length - 2])) return null;   // (it ends on a wall)
+  // the wall it belongs to, a few steps back along it: that is no gap to close
+  const own = new Map([[e, 0]]), list = [e];
+  for (const i of list) if (own.get(i) < 3 * S) for (const [dx, dy] of DIRS8) {
+    const x = i % W + dx, y = ((i / W) | 0) + dy, n = inb(x, y) ? idx(x, y) : -1;
+    if (n >= 0 && !own.has(n) && isLand(n) && (path0.has(n) || wall(n))) { own.set(n, own.get(i) + 1); list.push(n); }
+  }
+  // which way it runs: water behind it (what it was drawn from, or over) doesn't close it
+  const back = land[Math.max(0, land.length - 9)], ux = ex - back % W, uy = ey - ((back / W) | 0), ul = Math.sqrt(ux * ux + uy * uy);
+  const near = [];
+  let pond = false;                                // it ends at water too small to be a shore
+  let aside = false;                               // it touches water at its side only: closed, but better taken on to what is ahead
+  for (let dy = -S - 1; dy <= S + 1; dy++) for (let dx = -S - 1; dx <= S + 1; dx++) {
+    const far = Math.max(Math.abs(dx), Math.abs(dy)), x = ex + dx, y = ey + dy;
+    if (!inb(x, y)) { if (far === 1) return null; continue; }   // (at the very edge)
+    const i = idx(x, y), is = wall(i) ? !own.has(i) : barrier(i);
+    const ahead = dx * ux + dy * uy;
+    if (far === 1 && !isLand(i) && !is && (!ul || ahead >= 0.5 * ul * Math.sqrt(dx * dx + dy * dy))) pond = true;
+    if (!is || !isLand(i) && ahead < -0.5 * ul * Math.sqrt(dx * dx + dy * dy)) continue;
+    const on = !ul || ahead >= 0.5 * ul * Math.sqrt(dx * dx + dy * dy);
+    if (far > 1) near.push({ i, far, d: dx * dx + dy * dy, ahead, on });
+    else if (on || isLand(i)) return null;          // closed as it is
+    else aside = true;
+  }
+  // the nearest one it can reach over the player's own open land, those ahead of it first
+  near.sort((p, q) => q.on - p.on || p.far - q.far || p.d - q.d || q.ahead - p.ahead || p.i - q.i);
+  let lack = null;
+  for (const t of near) {
+    if (aside && !t.on) break;
+    const add = wallLine(e, t.i).slice(1, -1), not = add.filter(i => isLand(i) && !isMine(i));
+    if (!add.some(shut) && !not.length) return { add };
+    if (!lack && not.length && !isLand(t.i) && !add.some(shut)) lack = { tiles: not, text: notYours(not.length, brinkOf(t.i)), add: add.slice(0, add.indexOf(not[0])) };   // (up to their border, then)
+  }
+  return aside ? null : lack || (pond ? { tiles: [], text: 'It ends at a pond, and troops can walk round that: take it on to the sea, a big lake or another wall' } : null);
+}
+function buildWall(st, i) {
   if (!Number.isInteger(st) || !Number.isInteger(i)) return;
   if (!isUnlocked('wall')) return toast(lockedWhy(CFG.buildings.wall));
-  const p = wallPlan(st, i, side === 1 || side === -1 ? side : 0), C = countryAt(st);
+  const p = wallPlan(st, i), C = countryAt(st);
   if (p.why) return toast(p.why);
   if (!C) return;
   const miss = missingFor(p.cost, C);
@@ -515,6 +590,7 @@ function drawWallGhost(z) {
   if (st == null) return box(t.i, !isMine(t.i) ? 'rgba(255,90,75,0.75)' : 'rgba(255,255,255,0.72)');
   const p = wallAim(st, t.i), dear = p.fresh.length > CFG.wall.maxLen || !!missingFor(p.cost, countryAt(st));
   for (const i of p.tiles) box(i, dear || p.bad.has(i) ? 'rgba(255,90,75,0.75)' : wallAt[i] ? 'rgba(255,255,255,0.25)' : 'rgba(255,255,255,0.72)');
+  for (const o of p.open) for (const i of o.tiles) box(i, 'rgba(255,150,40,0.6)');   // (a gap it can't close: not their land)
 }
 
 // ---------- placing one, on this screen ----------
@@ -526,13 +602,12 @@ const spanClick = i => game.tool === 'wall' ? wallClick(i) : bridgeClick(i);
 const wallDrag = 'Press on your own land and drag to draw a wall. Let go to build it.';
 const myCities = () => allCities().filter(b => isMine(b.i));
 // The wall being drawn on this screen, from st to i: what the ghost, the tip and the price all show. Kept until the pointer is on
-// another tile, or a quarter of a second (the world may have changed by then). It stays on the side it bends to while the pointer
-// moves about (`held`), and the order carries that side, so the wall that is built is the one that was shown.
+// another tile, or a quarter of a second (the world may have changed by then).
 let aimed = null;                                  // { st, i, walls, at, plan }
 function wallAim(st, i) {
-  const now = performance.now(), same = aimed && aimed.st === st;
-  if (same && aimed.i === i && aimed.walls === wallVersion && now - aimed.at < 250) return aimed.plan;
-  return (aimed = { st, i, walls: wallVersion, at: now, plan: wallPlan(st, i, 0, same ? aimed.plan.side : 0) }).plan;
+  const now = performance.now();
+  if (aimed && aimed.st === st && aimed.i === i && aimed.walls === wallVersion && now - aimed.at < 250) return aimed.plan;
+  return (aimed = { st, i, walls: wallVersion, at: now, plan: wallPlan(st, i) }).plan;
 }
 function wallClick(i) {
   const st = game.bridgeStart;
@@ -544,7 +619,8 @@ function wallClick(i) {
   }
   const p = wallAim(st, i), C = countryAt(st), miss = !p.why && missingFor(p.cost, C);
   if (p.why || miss) return toast(p.why || `Not enough ${miss}: this wall costs ${fmtNum(p.cost.stone)} stone`);
-  act({ t: 'wall', s: st, i, side: p.side || undefined });
+  act({ t: 'wall', s: st, i });
+  if (p.open.length) toast(`Your wall has a gap. ${p.open[0].text}`);
   game.bridgeStart = TOUCH ? null : p.end;         // (the next click carries on from where it ends, round a corner)
 }
 // the tip while the wall tool is out: [html, bad]
@@ -555,7 +631,7 @@ function wallTip(t) {
     return [`<div class="t">Wall: ${say('click one end', 'press and drag')}</div>
       <div class="${no ? 'r' : 'g'}">${no || say('Start here, then click the other end (or drag to it)', 'Start here, then drag to the other end')}</div>
       ${z ? `<div class="d">Inside your ${cityName(z)}'s zone: the wall will start at its edge</div>` : ''}
-      <div class="d">${P.stone} stone a tile, at most ${P.maxLen} tiles at a time. It bends round your cities (outside the dashed ring) and buildings. Water is skipped, so it can run from shore to shore.</div>`, !!no];
+      <div class="d">${P.stone} stone a tile, at most ${P.maxLen} tiles at a time. It bends round your cities (outside the dashed ring) and buildings, and its ends snap to your other walls, the shore and the edge of the map.</div>`, !!no];
   }
   const p = wallAim(st, t.i), C = countryAt(st), miss = !p.why && missingFor(p.cost, C), n = p.fresh.length;
   const big = p.round.reduce((a, b) => !a || zoneOf(b) > zoneOf(a) ? b : a, null);
@@ -563,6 +639,7 @@ function wallTip(t) {
   return [`<div class="t">Wall: ${n} tile${n === 1 ? '' : 's'}${n ? ` · ${fmtNum(p.cost.stone)} stone` : ''}</div>
     ${C ? `<div class="d">Paid by ${C.short} (has ${fmtNum(C.res.stone)} stone)</div>` : ''}
     ${p.why ? '' : goes.map(g => `<div class="d">${g}</div>`).join('')}
+    ${p.why ? '' : p.open.map(o => `<div class="r">Not closed. ${o.text}</div>`).join('')}
     ${p.why || miss ? `<div class="r">${p.why || `Not enough ${miss}`}</div>` : `<div class="g">${say('Click to build it', 'Let go to build it')}</div>`}
     <div class="d">${say('Right-click to start somewhere else', 'Slide back to the start to call it off')}</div>`, !!(p.why || miss)];
 }

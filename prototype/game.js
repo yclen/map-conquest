@@ -551,7 +551,7 @@ function applyAs(pid, cmd) {
       }
       case 'clearOrders': { const C = liveCountry(cmd.c); if (C && C.player === PID) C.orders = null; return; }
       case 'bridge': return buildBridge(cmd.s, cmd.i);
-      case 'wall': return buildWall(cmd.s, cmd.i, cmd.side);   // (side: which way it bends round a city, as the player saw it)
+      case 'wall': return buildWall(cmd.s, cmd.i);
       case 'unwall': return removeWall(cmd.i, !!cmd.all);
       case 'push': return startPush(cmd.x, cmd.y, clamp(+cmd.pct || 25, 1, 100));
       case 'halt': return haltPushes();
@@ -685,12 +685,12 @@ function start() {
   if (ARENA) {                                     // ?arena: the AI test world (prototype/arena.js)
     noSave = true;
     const sc = document.createElement('script');
-    sc.src = 'arena.js?v=517';
+    sc.src = 'arena.js?v=518';
     document.body.appendChild(sc);
   }
   if (params.has('bot')) {                         // ?bot: a simple AI plays your side (prototype/bot.js), for playtesting
     const sc = document.createElement('script');
-    sc.src = 'bot.js?v=517';
+    sc.src = 'bot.js?v=518';
     document.body.appendChild(sc);
   }
   if (params.has('smoke')) smokeTuner(+params.get('smoke'));   // ?smoke: a slider for the charcoal plants' smoke length

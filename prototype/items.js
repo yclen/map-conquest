@@ -289,12 +289,12 @@ const ITEMS = {
   // Not a building on one tile: a line of stone, drawn like a bridge but over your own land (see walls.js). The cost here is one tile's.
   wall: {
     name: 'Wall', group: 'Military', span: true,
-    desc: 'Drag a line across your own land. No other player\'s troops, trucks or bridges get through it, however many come, and mortars don\'t scratch it: only 5 missiles on one spot, or a nuclear bomb, open a gap. Damage doesn\'t mend. Your own troops, trucks, roads and rail go through. Troops walk round an open end, so run it from shore to shore. Rockets fly over it and boats can land behind it. It bends round your cities, outside the land they protect, and round your buildings. 10 stone for every tile, at most 150 tiles at a time.',
+    desc: 'Drag a line across your own land. No other player\'s troops, trucks or bridges get through it, however many come, and mortars don\'t scratch it: only 5 missiles on one spot, or a nuclear bomb, open a gap. Damage doesn\'t mend. Your own troops, trucks, roads and rail go through. Troops walk round an open end, so run it from shore to shore. Rockets fly over it and boats can land behind it. It bends round your cities (outside the land they protect) and buildings, on the side nearest your line, and its ends snap to your other walls, the shore and the edge of the map. 10 stone for every tile, at most 150 tiles at a time.',
     howTo: () => say('Click one end, then the other, or drag. Right-click starts somewhere else.', 'Press on your land and drag. Let go to build it.'),
     unlock: 800, cost: { base: { stone: 10 } },
     pictures: { base: { card: 'wall' } },
     find: {
-      draw: ['drawWalls', 'drawWallTower', 'drawWallGate', 'drawWallDamage'], rules: ['wallPlan', 'wallRoute', 'wayRound', 'foeSide', 'buildWall', 'wallStops', 'missileHitsWall', 'stoppedByWall'], settings: ['wall'],
+      draw: ['drawWalls', 'drawWallTower', 'drawWallGate', 'drawWallDamage'], rules: ['wallPlan', 'wallRoute', 'wayRound', 'nearSide', 'snapEnds', 'buildWall', 'wallStops', 'missileHitsWall', 'stoppedByWall'], settings: ['wall'],
       note: 'On the map it is drawn by code (walls.js), in each world\'s own stone (WALL_STONE), so a new picture only changes the icon.',
     },
   },
