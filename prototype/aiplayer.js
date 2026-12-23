@@ -533,7 +533,8 @@ function botEdgeSpot(C, pid, type, look, face) {
 // They ask for a truce when a war isn't worth it: they're losing, the foe is far stronger, they have two wars at once,
 // or they got nothing out of it for two minutes. While they're winning they mostly turn truces down.
 // Skill decides too: a Novice never pushes into anyone, a Learner only fights back, a Player and up may start a war,
-// and the more skilled look for one more often.
+// and the more skilled look for one more often. A Player and up pushes in at the best spot of the border (botFront), and a
+// Veteran and up fires its missiles (botSiege).
 // Before a war it warns its target (WAR.warnSec ahead), so you can offer a truce or get ready, and it leaves alone a
 // player who started less than WAR.newSec ago (a person: WAR.personSec, ten minutes), or one it made peace with less than WAR.peaceSec ago.
 // Its truce answers weigh its own losses in the war against how strong each side is (botWar, step 1).
@@ -597,6 +598,7 @@ function botWar(B, mine) {
 
   const send = Math.min(85, WAR.send[S] + (mood === 'hard' ? 10 : 0));
   // (at a person: as aggressive as the world's setting says; a Novice that may attack sends 40% at least)
+  const strike = (k, not) => S >= 2 ? botFront(mine, k, sendAt(k)) : botStrike(mine, k, sendAt(k), not);   // (where to push at foe k)
   const sendAt = k => person(k) ? Math.max(5, Math.min(85, Math.max(send, S < 2 && S >= A.skill ? 40 : 0) + A.send)) : send;
   // 1) truce offers to it: its answer
   for (const o of game.offers.filter(q => q.to === pid)) {
@@ -657,7 +659,7 @@ function botWar(B, mine) {
       if (boxed && r >= WAR.boxedRatio[mood] * x) why = 'boxed';
       else if (go && r >= WAR.weakRatio[mood] * x) why = 'weak';
       else if (go && r >= WAR.gainRatio[mood] * x && has(k)) why = 'gain';
-      if (why && (!pick || r > pick.r) && botStrike(mine, k, sendAt(k), new Set([k]))) pick = { k, r, why, C };
+      if (why && (!pick || r > pick.r) && strike(k, new Set([k]))) pick = { k, r, why, C };
     }
     if (pick) {
       const k = pick.k, at = [mine[0].lx, mine[0].ly];
@@ -667,6 +669,7 @@ function botWar(B, mine) {
       aiNote(`${playerName(pid)} is massing troops on the border of ${playerName(k)} (${pick.why === 'boxed' ? 'boxed in' : pick.why === 'gain' ? 'after its deposits' : 'a weaker neighbour'})`, at);
     }
   }
+  if (S >= 3 && foes.size && mood !== 'peaceful') botSiege(B, mine, foes);
   // 5) push at a foe: the one it attacks, else the nearest; at its nearest city (a Learner and up, not when peaceful)
   // (a Novice too, at a person, when the world's aggression lets it start wars with people)
   // (not one whose wall just turned its troops back: it waits a while before it tries there again)
@@ -674,7 +677,7 @@ function botWar(B, mine) {
   if (foes.size && mood !== 'peaceful' && [...foes].some(fights) && !game.pushes.some(p => !p.done && liveCountry(p.country)?.player === pid)) {
     let k = B.fight != null && foes.has(B.fight) && fights(B.fight) ? B.fight : null;
     if (k == null) { let bd = Infinity; for (const f of foes) if (fights(f)) for (const C of mine) for (const o of myCountries(f)) if (onOneWorld(o, C)) { const d = Math.hypot(o.lx - C.lx, o.ly - C.ly); if (d < bd) { bd = d; k = f; } } }
-    const t = k != null && botStrike(mine, k, sendAt(k), foes);
+    const t = k != null && strike(k, foes);
     if (t && freePeople(t.C) >= 40 && t.C.people >= t.C.cap * 0.45) botCmd(pid, { t: 'push', x: t.x, y: t.y, pct: t.pct });
   }
   return foes;
@@ -701,7 +704,7 @@ function botFoeAt(C, foes) {
   for (const k of foes) for (const o of myCountries(k)) if (onOneWorld(o, C)) { const d = Math.hypot(o.lx - C.lx, o.ly - C.ly); if (d < bd) { bd = d; best = [o.lx, o.ly]; } }
   return best;
 }
-// where to push at foe k, from which of its countries and with how much: its nearest city, or else the foe's border, that
+// (a Learner, and a Novice where it may attack; a Player and up: botFront) where to push at foe k, from which of its countries and with how much: its nearest city, or else the foe's border, that
 // is in reach over land that is its own, the foe's or free, and where the front wouldn't touch a third side's land (that
 // would be war with them too: fewer people make a narrower front). null: nowhere
 function botStrike(mine, k, pct, foes) {
@@ -727,6 +730,69 @@ function botStrike(mine, k, pct, foes) {
   for (const t of L.slice(0, 16)) if (warPath(t.C, t.x, t.y, k))
     for (const q of [1, 0.5, 0.25]) if (!foreignNear(t.C, t.x, t.y, pushBand(freePeople(t.C) * pct * q / 100), foes)) return { C: t.C, x: t.x, y: t.y, pct: pct * q };
   return null;
+}
+// The same for a Player and up: a push takes only the chosen foe's land, so a third side's land near the front is no reason
+// to hold back. Of all the tiles where the two really touch, with no wall on them, the one nearest a city of the foe's (a
+// damaged city counts as nearer). null: they don't touch, or it's all walled
+function botFront(mine, k, pct) {
+  let best = null, score = Infinity;
+  for (const C of mine) {
+    if (!C.box) continue;
+    const [x0, y0, x1, y1] = C.box, towns = myCountries(k).filter(o => onOneWorld(o, C)).flatMap(o => botBuilt(o, 'settlement'));
+    for (let by = y0 >> 5; by <= y1 >> 5; by++) for (let bx = x0 >> 5; bx <= x1 >> 5; bx++) {
+      const border = pfront.blk.get(by * BLK_W + bx);
+      if (border) for (const i of border) if (countryAt(i) === C) for (const [dx, dy] of DIRS4) {
+        const x = i % W + dx, y = ((i / W) | 0) + dy;
+        if (!inb(x, y)) continue;
+        const j = idx(x, y);
+        if (owner[j] !== k + 1 || wallAt[j]) continue;
+        let d = WAR.reach;
+        for (const b of towns) d = Math.min(d, tileDist(b.i, x, y) + 12 * hpShare(b));
+        if (d < score || (d === score && j < best.i)) { best = { C, i: j, x, y, pct }; score = d; }   // (the lowest tile of equals: the sets hold them in any order)
+      }
+    }
+  }
+  return best;
+}
+// Fire its missiles at the players it's at war with, two a think at most: the nearest target, air defense before the rest
+// and cities last. A city behind a wall: at the wall in the way, always the same spot until it opens (CFG.wall.hits).
+// Never where the blast would hit its own or a third side's things, a truce partner's land or a big plant.
+function botSiege(B, mine, foes) {
+  const Wp = CFG.weapons.missile, silos = mine.flatMap(C => botBuilt(C, 'silo')).filter(b => (b.ready || 0) <= game.time && stockedSilo(b));
+  if (!silos.length) return;
+  const wallOf = i => wallAt[i] && foes.has(owner[i] - 1), L = [];
+  const nearest = i => {
+    let s = null, d = Infinity;
+    for (const b of silos) { const e = tileDist(b.i, i % W, (i / W) | 0); if (e <= Wp.range && e < d && sameWorld(b.i, i)) { s = b; d = e; } }
+    return s && { s, d };
+  };
+  if (B.siege != null && !wallOf(B.siege)) B.siege = null;   // (that wall is down, or no foe's any more)
+  for (const b of game.buildings) {
+    if (!foes.has(owner[b.i] - 1) || !(isMilitary(b) || b.type === 'settlement') || isPlant(b)) continue;
+    const n = nearest(b.i);
+    if (!n) continue;
+    let i = b.i;
+    if (b.type === 'settlement') {
+      const wall = wallLine(n.s.i, b.i).find(wallOf);
+      if (wall !== undefined) i = B.siege != null && nearest(B.siege) ? B.siege : wall;
+    }
+    L.push({ i, d: n.d + (b.type === 'airdef' ? -30 : b.type === 'settlement' ? 20 : 0) });
+  }
+  L.sort((a, b) => a.d - b.d || a.i - b.i);
+  for (const { i } of L) {
+    const x = i % W, y = (i / W) | 0;
+    if (truceInBlast(x, y, 'missile', 'p' + B.pid)) continue;
+    let safe = true;
+    for (const t of blastTiles(x, y, Wp, blastR('missile', x, y))) if ((building[t] || wallAt[t]) && (!foes.has(owner[t] - 1) || (building[t] && isPlant(buildingAt(t))))) { safe = false; break; }
+    if (!safe) continue;
+    if (wallAt[i]) B.siege = i;
+    for (let n = 0; n < 2; n++) {
+      const { ready } = asPlayer(B.pid, () => pickWeapon(x, y, 'missile'));
+      if (!ready || !botHas(countryAt(ready.b.i), shotCost(Wp, ready.b.i), 20)) break;
+      botCmd(B.pid, { t: 'fire', x, y, w: 'missile' });
+    }
+    return;
+  }
 }
 function warPath(C, x, y, k) {
   const on = countryWorld(C), n = Math.ceil(Math.hypot(x - C.lx, y - C.ly) / 2);
