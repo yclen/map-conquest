@@ -1325,7 +1325,7 @@ function shuttleButtons(b, button) {
   const list = shuttleStops(b), L = shuttleOf(b), open = stopsOf === b;
   if (list.every(s => suppliesPad(b, s.i))) return;
   button(open ? 'Close the list' : L ? 'Supply another country…' : 'Send a supply shuttle to…', 'stops');
-  if (open) for (const s of list) if (!suppliesPad(b, s.i)) button(`${worldOf(s.i).icon} ${s.C.short}`, 'stop:' + s.i);
+  if (open) for (const s of list) if (!suppliesPad(b, s.i)) button(`${worldPic(worldOf(s.i))} ${s.C.short}`, 'stop:' + s.i);
 }
 // can this pad's rocket be flown now (ready, and not kept for a colony's supply runs)?
 const canFly = b => !b.paused && rocketState(b) === 'ready' && !ferrying(b);

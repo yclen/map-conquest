@@ -699,6 +699,7 @@ function start() {
   window.__game.genMs = Math.round(performance.now() - t0);
   const ld = $('loading');
   if (ld) ld.remove();
+  makeWorldPics();
 
   if (testShip && ME === 0) {                      // Test flight: you start at its controls
     takeRocket(testShip);

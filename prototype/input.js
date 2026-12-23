@@ -1510,7 +1510,7 @@ function toggleCountryList(force) {
   const C = activeCountry(), mine = myCountries();
   box.innerHTML = '<div class="cl-head">Your countries</div>' + mine.map(c => {
     const w = awayAt(c.box[0], c.box[1]);
-    return `<button class="cl-item${c === C ? ' on' : ''}" data-id="${c.id}"><span class="cl-where" title="${w ? 'On ' + w.the : 'On Earth'}">${(w || HOME).icon}</span>`
+    return `<button class="cl-item${c === C ? ' on' : ''}" data-id="${c.id}"><span class="cl-where" title="${w ? 'On ' + w.the : 'On Earth'}">${worldPic(w || HOME)}</span>`
       + `<span class="cl-name">${esc(c.full)}</span><span class="cl-ppl">${fmtNum(c.people)} people</span></button>`;
   }).join('');
   const r = document.querySelector('#topbar .res.country').getBoundingClientRect();
