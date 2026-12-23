@@ -1149,7 +1149,7 @@ function worldRow(on) {
   const from = dest.src.map(worldOf);
   setHudHTML($('destworlds'), [HOME, ...AWAY].map(w => {
     const why = w !== HOME && worldLocked(w, ME, true);
-    return `<button type="button" data-w="${w.key}" class="${why ? 'lock' : ''}${on === w ? ' on' : ''}"><i>${w.icon}</i><b>${w === HOME ? 'Earth' : w.name}</b><small>${why ? '🔒 ' + why : from.length ? mmss(Math.min(...from.map(a => rocketSecs(a, w)))) : '&nbsp;'}</small></button>`;
+    return `<button type="button" data-w="${w.key}" class="${why ? 'lock' : ''}${on === w ? ' on' : ''}">${worldPic(w)}<b>${w === HOME ? 'Earth' : w.name}</b><small>${why ? '🔒 ' + why : from.length ? mmss(Math.min(...from.map(a => rocketSecs(a, w)))) : '&nbsp;'}</small></button>`;
   }).join(''));
 }
 // the flag in hand (or, on a computer, down with its card): the title, the worlds, and the way to your warships
@@ -1202,7 +1202,7 @@ function destUI() {
   if (r) {
     if (ship) setHudHTML(worlds, [HOME, ...AWAY].map(w => {    // (how long, and the helium-3 it takes)
       const L = shipLeg(ship, w), no = !!shipCant(w);
-      return `<button type="button" data-w="${w.key}" class="${no ? 'lock' : ''}${dest.w === w ? ' on' : ''}"><i>${w.icon}</i><b>${w === HOME ? 'Earth' : w.name}</b><small>${no ? `takes ${Math.ceil(L.need)}<br>helium-3` : `${mmss(L.secs)}<br>${L.short ? 'to a star dock' : shipOf(ship).inf ? '' : `${Math.ceil(L.need)} helium-3`}`}</small></button>`;
+      return `<button type="button" data-w="${w.key}" class="${no ? 'lock' : ''}${dest.w === w ? ' on' : ''}">${worldPic(w)}<b>${w === HOME ? 'Earth' : w.name}</b><small>${no ? `takes ${Math.ceil(L.need)}<br>helium-3` : `${mmss(L.secs)}<br>${L.short ? 'to a star dock' : shipOf(ship).inf ? '' : `${Math.ceil(L.need)} helium-3`}`}</small></button>`;
     }).join(''));
     else worldRow(dest.w);
   }

@@ -74,7 +74,7 @@ for (const key in WORLDS) {
     if (x < o.x0 + o.size && o.x0 < x + size && y < o.y0 + o.size && o.y0 < y + size) throw new Error(`world-sheets.js: ${S.name}'s square overlaps ${o.name}'s`);
     if (o.num === S.num) throw new Error(`world-sheets.js: ${S.name} and ${o.name} have the same number`);
   }
-  const w = WORLD[key] = { key, num: S.num, name: S.name, the: S.the || S.name, icon: S.icon, sheet: S, needs: S.needs || {}, topCity: S.topCity || null,
+  const w = WORLD[key] = { key, num: S.num, name: S.name, the: S.the || S.name, sheet: S, needs: S.needs || {}, topCity: S.topCity || null,
     x0: x, y0: y, size, first: y * W + x, last: (y + size - 1) * W + x + size - 1, gx: (size >> 1) + x, gy: (size >> 1) + y, r: sky.radius, sky, round,
     tiles: [], land: 0, dep0: 0 };         // its tiles of ground, how many are land, and the first of its deposits
   for (const part of ['power', 'supplies', 'cities', 'flight', 'look']) w[part] = { ...(from && from[part]), ...S[part] };
@@ -325,6 +325,20 @@ function drawAway(w, z) {
     if (z > 0.006 && !(w.round && w.orbitR * z < 40) && !destNamed(w)) pill(sx, sy + 22, Cap(w.the), { fg: w.look.text, size: 12 });   // (a moon right by its world: its name would sit on that one's)
     return;
   }
+  // sunlight comes from the actual sun, so the day/night shadow swings round as it goes round (phases)
+  const [ssx, ssy] = toScreen(...sunPos().slice(0, 2));
+  // (it turns as it goes round, and its tiles with it. Up close the night side is lighter, so the ground stays readable)
+  drawGlobe(w, sx, sy, z, Math.atan2(F.s, F.c) + cam.rot, ssx - sx, ssy - sy, clamp(1.15 - z * 0.25, 0.35, 1), image => {
+    image(w.layers ? heldPic(w, false) : groundPic(w));
+    const lineIn = zIn(z, LOD.lines);     // its border in pixels far out (the lines come in closer: drawBorderLines)
+    if (w.layers && lineIn < 1) { ctx.globalAlpha *= zOld(lineIn); image(w.layers.border.c); }
+  });
+  if (z < 2.5 && !destNamed(w)) pill(sx, sy + Math.max(rr, 4) + 18, Cap(w.the), { fg: w.look.text, size: 12 });
+}
+// A world as a ball in space, its middle at (sx, sy), z pixels to a tile and turned by `turn`: its glow, its ground (what
+// `ground` draws with the image() it is given) and its night side. (ldx, ldy): the way to the sun. nk: how dark the night is.
+function drawGlobe(w, sx, sy, z, turn, ldx, ldy, nk, ground) {
+  const rr = w.r * z, glow = w.look.glow.join(',');
   // soft glow
   const gl = ctx.createRadialGradient(sx, sy, rr * 0.95, sx, sy, rr * 1.18);
   gl.addColorStop(0, `rgba(${glow},0.28)`); gl.addColorStop(1, `rgba(${glow},0)`);
@@ -333,33 +347,48 @@ function drawAway(w, z) {
   // its ground is tiles, so its rim would be a staircase: cut it to a true circle (drawn smooth), just inside the
   // outermost tiles so no gap shows
   const rc = (w.r - 0.75) * z;
-  clipAway(w);
-  ctx.translate(sx, sy); ctx.rotate(Math.atan2(F.s, F.c) + cam.rot);   // (it turns as it goes round, and its tiles with it)
+  ctx.save(); ctx.beginPath(); ctx.arc(sx, sy, Math.max(0, rc), 0, Math.PI * 2); ctx.clip();
+  ctx.translate(sx, sy); ctx.rotate(turn);
   const h = w.size / 2 * z, image = c => ctx.drawImage(c, -h, -h, h * 2, h * 2);
-  image(w.layers ? heldPic(w, false) : groundPic(w));
-  const lineIn = zIn(z, LOD.lines);       // its border in pixels far out (the lines come in closer: drawBorderLines)
-  if (w.layers && lineIn < 1) { ctx.globalAlpha *= zOld(lineIn); image(w.layers.border.c); }
+  ground(image);
   ctx.restore();
-  // sunlight comes from the actual sun, so the day/night shadow swings round as it goes round (phases)
-  const [ssx, ssy] = toScreen(...sunPos().slice(0, 2));
-  let ldx = ssx - sx, ldy = ssy - sy;
   const ll = Math.hypot(ldx, ldy) || 1; ldx /= ll; ldy /= ll;
   ctx.save();
   ctx.beginPath(); ctx.arc(sx, sy, rc, 0, Math.PI * 2); ctx.clip();
   const lg = ctx.createLinearGradient(sx + ldx * rr, sy + ldy * rr, sx - ldx * rr * 1.4, sy - ldy * rr * 1.4);
-  const nk = clamp(1.15 - z * 0.25, 0.35, 1);       // up close the night side is lighter, so the ground stays readable
   lg.addColorStop(0, 'rgba(0,0,12,0)'); lg.addColorStop(0.45, `rgba(0,0,12,${0.12 * nk})`); lg.addColorStop(0.75, `rgba(0,0,12,${0.5 * nk})`); lg.addColorStop(1, `rgba(0,0,12,${0.82 * nk})`);
   ctx.fillStyle = lg; ctx.fillRect(sx - rr, sy - rr, rr * 2, rr * 2);
   if (w.light) {                                   // molten ground shines by itself, so it lies over the night (the dark half is enough)
     const nx = -ldx * rc, ny = -ldy * rc;
     ctx.beginPath(); ctx.moveTo(sx - ny, sy + nx); ctx.lineTo(sx - ny + nx, sy + nx + ny); ctx.lineTo(sx + ny + nx, sy - nx + ny); ctx.lineTo(sx + ny, sy - nx); ctx.clip();
-    ctx.translate(sx, sy); ctx.rotate(Math.atan2(F.s, F.c) + cam.rot);
+    ctx.translate(sx, sy); ctx.rotate(turn);
     ctx.globalAlpha = 0.5;
     image(lightPic(w));
   }
   ctx.restore();
   ctx.imageSmoothingEnabled = true;
-  if (z < 2.5 && !destNamed(w)) pill(sx, sy + Math.max(rr, 4) + 18, Cap(w.the), { fg: w.look.text, size: 12 });
+}
+// A small round picture of world w for lists and buttons (.world in style.css sets its size): the world as it is drawn in
+// space, without who holds it, all lit from the same side. Made once and kept as a line of style, so the words of a list that
+// changes every second stay short and the picture isn't loaded again.
+const WORLD_PIC = 144;                             // pixels wide: sharp at 38 on the sharpest phones
+function worldPic(w) {
+  if (!w.hasPic) {
+    const c = Object.assign(document.createElement('canvas'), { width: WORLD_PIC, height: WORLD_PIC }), g = c.getContext('2d'), real = ctx;
+    g.imageSmoothingQuality = 'high';              // (many tiles to a pixel)
+    ctx = g;
+    try { drawGlobe(w, WORLD_PIC / 2, WORLD_PIC / 2, WORLD_PIC / 2 / 1.18 / w.r, 0, -1, -1, 0.75, image => image(groundPic(w))); } finally { ctx = real; }
+    const st = document.createElement('style');
+    st.textContent = `.world.w-${w.key} { background-image: url(${c.toDataURL()}); }`;
+    document.head.appendChild(st);
+    w.hasPic = true;
+  }
+  return `<i class="world w-${w.key}"></i>`;
+}
+// make them all ahead of time, one by one while the browser has nothing else to do, so a list with them opens at once
+function makeWorldPics() {
+  const w = Object.values(WORLD).find(q => !q.hasPic), later = window.requestIdleCallback || (f => setTimeout(f, 200));
+  if (w) later(() => { worldPic(w); makeWorldPics(); });
 }
 // Another world's ground with who holds it already on it: one picture to scale and turn each frame instead of three, which is
 // most of what a big world costs to draw. Only what changed is painted again. `borders`: with their pixels (not up close).

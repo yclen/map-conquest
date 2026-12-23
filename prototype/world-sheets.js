@@ -12,7 +12,6 @@
  * WHAT A SHEET HAS
  *   num       its number. Rockets and saves use it: never change one, never use one again for another world
  *   name      'Moon'. `the`: how it reads in a sentence, if that is different ('the Moon')
- *   icon      its emoji, in lists
  *   grid      where it lies on the one big map all worlds share (MAP): its first column x, first row y, and `size`, how
  *             many tiles wide and high its square is (twice its radius and a few more). Squares must not overlap
  *   sky       radius   how big it is, in tiles of ground from the middle to the edge
@@ -71,7 +70,7 @@ const WORLDS = {
   // ---------- your own world ----------
   // Its ground, sea and ores are made by generateWorld in ground.js, with the settings in CFG.
   base: {
-    num: 1, name: 'your world', icon: '🌍',
+    num: 1, name: 'your world',
     grid: { x: 0, y: 0, size: 1000 },
     sky: { radius: 498 },
     needs: {},
@@ -80,14 +79,14 @@ const WORLDS = {
     supplies: { trip: 75, never: [] },
     cities: {},
     flight: { g: 1.5 },                                  // how hard it pulls a rocket down
-    look: { houses: 'home', roads: true, sleepers: '#6b4f3a', dustTint: [1, 1, 1], uraniumGlows: true },
+    look: { glow: [170, 210, 255], houses: 'home', roads: true, sleepers: '#6b4f3a', dustTint: [1, 1, 1], uraniumGlows: true },
   },
 
   // ---------- the Moon ----------
   // Where you land decides what you mine: uranium on the dark basalt plains, iron and most stone on the highlands, and
   // ice near the poles, in craters the sun never reaches.
   moon: {
-    num: 2, name: 'Moon', the: 'the Moon', icon: '🌙', key: 'l',
+    num: 2, name: 'Moon', the: 'the Moon', key: 'l',
     copies: 'base',
     grid: { x: 367, y: 1004, size: 266 },
     // a tenth of the real distance (the real Moon is about 60 Earth radii away), so the pair fit one view. About 16 minutes round
@@ -140,7 +139,7 @@ const WORLDS = {
   // The second home: nearly four times the Moon's land, but far off. Land near the poles for ice, or nearer the middle for
   // everything else. It copies the Moon: no trees, no sea, the same prices; what is below is where it differs.
   aries: {
-    num: 3, name: 'Aries', icon: '🔴',
+    num: 3, name: 'Aries',
     copies: 'moon',
     grid: { x: 0, y: 1274, size: 504 },
     sky: { radius: 249, around: 'sun', orbit: 1.5, period: 0, spin: 120, start: [21, 7] },
@@ -182,7 +181,7 @@ const WORLDS = {
   // Near the sun: five times home's sunlight, so solar panels alone can run anything there. But a fifth of it is lava, and it
   // has no ice, so no rocket fuel: the pad a shuttle comes from fuels it both ways.
   vulcan: {
-    num: 4, name: 'Vulcan', icon: '🌋',
+    num: 4, name: 'Vulcan',
     copies: 'moon',
     grid: { x: 508, y: 1274, size: 492 },
     sky: { radius: 243, around: 'sun', orbit: 0.45, period: 0, spin: 90, start: [11, 111] },
@@ -224,7 +223,7 @@ const WORLDS = {
   // The filling station among Zeus's moons: ice in wide patches, so rocket fuel for all three. Iron and stone lie only along the
   // brown cracks in the ice, there is no uranium, and the sun is faint: it starts on uranium brought from elsewhere.
   athena: {
-    num: 6, name: 'Athena', icon: '🦉',
+    num: 6, name: 'Athena',
     copies: 'moon',
     grid: { x: 117, y: 1004, size: 246 },
     sky: { radius: 120, around: 'zeus', orbit: 3.4, period: 120, spin: 'locked', start: [42, 7] },
@@ -261,7 +260,7 @@ const WORLDS = {
   // The building yard among Zeus's moons: the biggest of them, with the most iron and stone. But no ice, so no rocket fuel, and no
   // uranium: both come from its sisters.
   hermes: {
-    num: 7, name: 'Hermes', icon: '🪽',
+    num: 7, name: 'Hermes',
     copies: 'moon',
     grid: { x: 0, y: 1782, size: 386 },
     sky: { radius: 190, around: 'zeus', orbit: 5, period: 200, spin: 'locked', start: [43, 7] },
@@ -298,7 +297,7 @@ const WORLDS = {
   // The uranium mine for its sisters, which need it for power. Nothing here to build big cities with: all iron comes by shuttle, and
   // without ice so does all rocket fuel.
   hephaestus: {
-    num: 5, name: 'Hephaestus', icon: '🔨',
+    num: 5, name: 'Hephaestus',
     copies: 'moon',
     grid: { x: 390, y: 1782, size: 286 },
     sky: { radius: 140, around: 'zeus', orbit: 2.4, period: 70, spin: 'locked', start: [41, 7] },
@@ -334,7 +333,7 @@ const WORLDS = {
   // ---------- Triton, the moon of Poseidon that goes round backwards ----------
   // The far filling station: thick ice at its pole, some iron and stone. As dark as it gets, and no uranium.
   triton: {
-    num: 9, name: 'Triton', icon: '🔱',
+    num: 9, name: 'Triton',
     copies: 'moon',
     grid: { x: 637, y: 1004, size: 246 },
     sky: { radius: 120, around: 'poseidon', orbit: 3.8, period: -150, spin: 'locked', start: [52, 7] },
@@ -370,7 +369,7 @@ const WORLDS = {
   // ---------- Amphitrite, the small ice moon of Poseidon ----------
   // The smallest world: plates of ice over a frozen ocean, with a little iron and stone in the cracks.
   amphitrite: {
-    num: 8, name: 'Amphitrite', icon: '🐬',
+    num: 8, name: 'Amphitrite',
     copies: 'moon',
     grid: { x: 680, y: 1782, size: 186 },
     sky: { radius: 90, around: 'poseidon', orbit: 2.6, period: 80, spin: 'locked', start: [51, 7] },
