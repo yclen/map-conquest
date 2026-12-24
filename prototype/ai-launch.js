@@ -123,7 +123,7 @@ function botLaunch(B, mine, rich, foes, h) {
   const M = LAUNCH, pid = B.pid, T = game.time, L = B.launch || (B.launch = {}), peak = peakOf(pid);
   const home = mine.filter(C => countryWorld(C) === HOME && C.tiles > 0);
   L.far = null;
-  if (!home.length || peak < M.start || !h.unlocked('pad') || !h.unlocked('drill')) return;
+  if (!home.length || peak < (isAce(B) ? num(B, 'space') : M.start) || !h.unlocked('pad') || !h.unlocked('drill')) return;
   const main = home.reduce((a, C) => (C.people > a.people || (C.people === a.people && C.id < a.id) ? C : a));
   const moon = mine.some(C => countryWorld(C) === MOON);
   if (!L.c) L.c = {};
@@ -427,7 +427,7 @@ function launchBuild(B, L, C, main, h) {
     // its power: a nuclear plant once home has its own, and uranium to spare for this one; or else charcoal, on wood from home
     const U = CFG.buildings.nuclear.cost.base, rich = main.pw.nukes > 0 && (main.res.iron || 0) >= U.iron * 1.3 && (main.res.uranium || 0) >= storeOf(main, 'uranium') * CFG.supply.keep + U.uranium + CFG.supply.nuke * 2;
     const fires = Math.min(M.fires, (main.res.wood || 0) >= 5000 && (main.res.iron || 0) >= 1500 ? 2 : 1);
-    if (peakOf(B.pid) >= M.build && !P.nukes && !P.fusions) {
+    if (peakOf(B.pid) >= (isAce(B) ? num(B, 'space') * 1.25 : M.build) && !P.nukes && !P.fusions) {
       const waits = launchWaits(C, Q, h);
       if (Q.nuke != null && (Q.nuke < 0 || !can(Q.nuke, 'nuclear') || !(rich || waits || botHas(C, U)))) Q.nuke = null;
       if (Q.nuke == null && rich && !waits && h.unlocked('nuclear') && T >= (Q.nukeAt || 0)) { Q.nuke = launchCoast(C, B.pid, 'nuclear', pad.i % W, (pad.i / W) | 0); Q.nukeAt = T + 60; }
