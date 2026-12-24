@@ -1,4 +1,4 @@
-// Every other world's real ground, from the game's own code (prototype/ground.js), one pixel a tile: raw pixels, for build.py.
+// Every other world's real ground, from the game's own code (prototype/ground.js), one pixel a tile: raw pixels, for picture.py.
 //   node tools/space-city-skins/ground.js <folder>
 const fs = require('fs'), path = require('path'), vm = require('vm'), P = path.join(__dirname, '..', '..', 'prototype');
 const src = f => fs.readFileSync(path.join(P, f), 'utf8').replace(/\r/g, '');
