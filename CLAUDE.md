@@ -20,6 +20,7 @@ Start with [catalog/CATALOG.md](catalog/CATALOG.md): every item, the functions t
 | `travel.js` | Pick a destination: the Transport menu, the flag, how trucks, boats and rockets find their way |
 | `flight.js`, `cruise.js`, `warship.js` | Rockets in flight, times between worlds, the warship |
 | `aiplayer.js` | Computer players |
+| `ai-launch.js`, `ai-colony.js`, `ai-helium.js`, `ai-mars.js`, `ai-warship.js` | The space game of Veteran and Expert AI players: polar ice and the first rocket, colonies, helium-3 and fusion, Aries and beyond, warships |
 | `drawing.js`, `pictures.js` | Drawing the map and things |
 | `interface.js`, `input.js` | Cards, menus, messages; mouse, keys, touch |
 | `game.js` | Main loop, `applyCommand()`, saving |

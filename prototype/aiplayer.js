@@ -34,6 +34,8 @@ const BOT = {
   // walls along its border (botWalls), by skill: the longest it builds at once (0: none), against how many of its neighbours
   // `deep`: at most this far inside its border; `keep`: the stone it leaves for its cities; `look`: seconds between two looks
   // for a wall to build; `again`: seconds before it looks at the same neighbour's border again
+  // the Moon, by skill: whether it goes there (ai-launch.js, with the rest of its numbers)
+  moon: { goes: [0, 0, 0, 1, 1] },
   wall: { most: [0, 0, 0, 100, 150], foes: [0, 0, 0, 1, 100], deep: 12, keep: 1000, look: 20, again: 240 },
 };
 
@@ -208,6 +210,7 @@ function botsStep(dt) {
     B.next = game.time + B.gap;
     botThink(B);
   }
+  shipAiStep(dt);                                  // (their warships' lasers: ai-warship.js)
 }
 
 // ---------- the brain ----------
@@ -227,7 +230,8 @@ function botThink(B) {
   // war and peace: truces asked and answered, a war it warned of, a push at a foe (see botWar)
   const foes = botWar(B, mine);
   // (a push into free land stops at anyone's border by itself: startPush's `calm`. One at a foe is checked in botWar)
-  const rich = mine.reduce((a, C) => (!a || (C.res.stone || 0) + (C.res.wood || 0) > (a.res.stone || 0) + (a.res.wood || 0) ? C : a), null);
+  // (homes: its countries at home. Colonies on other worlds are botColony's)
+  const homes = mine.filter(C => countryWorld(C) === HOME), rich = (homes.length ? homes : mine).reduce((a, C) => (!a || (C.res.stone || 0) + (C.res.wood || 0) > (a.res.stone || 0) + (a.res.wood || 0) ? C : a), null);
   // (while a colony has nothing to work with yet, home saves up: it ships only what it has above its own reserve, floorOf)
   const idleCol = mine.some(C => C !== rich && botLinked(C) && !((C.prod || {}).stone > 0 || (C.prod || {}).iron > 0)), save = idleCol ? CFG.supply.base.stone + 100 : 0;
   for (const C of mine) {
@@ -241,7 +245,7 @@ function botThink(B) {
     if (S >= 1) order.sort((a, b) => (deposits[b].type === 'iron') - (deposits[a].type === 'iron'));
     for (const k of order) {
       const d = deposits[k];
-      const type = d.type === 'forest' ? 'cabin' : 'camp';
+      const type = d.type === 'forest' ? 'cabin' : hasCamps(d.tiles[0]) ? 'camp' : 'rig';   // (on the Moon a rig goes straight on the rock)
       if (!canWork(CFG.buildings[type].cost.base)) continue;
       const r = d.type === 'forest' ? 'wood' : d.type;
       if ((C.res[r] || 0) >= storeOf(C, r) * 0.9) continue;      // its store of that is full: more would go to waste
@@ -256,6 +260,8 @@ function botThink(B) {
       const t = free.reduce((a, b) => (mid(a) <= mid(b) ? a : b));
       if (can(t, type)) { cmd({ t: 'build', i: t, type }); break; }   // (one a think: spend, then look again)
     }
+    if (S >= 3 && countryWorld(C) !== HOME) continue;
+    if (launchRuns(B, C)) continue;                // (its colony on the polar ice: ai-launch.js spends what that has)
     // its best city that can go up a level at a price that is `ok`: the highest level, then the most people
     // (`dark`: whether or not there is the power for it, see levelPower)
     const towns = built(C, 'settlement'), top = Math.min(BOT.cityTop[S], topLevelAt(towns.length ? towns[0].i : -1));
@@ -272,7 +278,7 @@ function botThink(B) {
     // 2) power. First what its best city waits for (any skill), then (skill 3+) a burner when short, solar with iron to
     // spare. (City levels: step 4)
     const goal = best(() => true, true), wait = goal && goal.step.power;
-    const fund = wait ? botPower(B, C, wait, { can, cmd, afford, built, unlocked }) : 0;   // (iron it saves up for a nuclear plant)
+    const fund = Math.max(heliumFund(B, C), wait ? botPower(B, C, wait, { can, cmd, afford, built, unlocked }) : 0);   // (iron it saves up for a nuclear or fusion plant)
     if (C === rich || mine.length === 1) B.keepIron = Math.max(fund, goal ? goal.step.cost.iron || 0 : 0);   // (an Expert's wars leave it alone: ironForWar)
     const spareIron = cost => !fund || !cost.iron || (C.res.iron || 0) - cost.iron >= fund;
     const mw = C.mw || { need: 0, max: 0 };
@@ -289,7 +295,7 @@ function botThink(B) {
           && wood && plants < 1 + Math.floor(C.people / 8000) && afford(C, CFG.buildings.charcoal.cost.base, 20)) {
         const s = botSpot(C, pid, 'charcoal', BOT.look[S]); if (s >= 0) cmd({ t: 'build', i: s, type: 'charcoal' });
       }
-      if (unlocked('solar') && spareIron(CFG.buildings.solar.cost.base) && mw.need > mw.max * 0.6 && built(C, 'solar').length < 2 + Math.floor(C.tiles / 1500) && afford(C, CFG.buildings.solar.cost.base, 40)) {
+      if (unlocked('solar') && spareIron(CFG.buildings.solar.cost.base) && mw.need > mw.max * 0.6 && built(C, 'solar').length < (countryWorld(C) === HOME ? 2 + Math.floor(C.tiles / 1500) : 40) && afford(C, CFG.buildings.solar.cost.base, 40)) {
         const s = botSpot(C, pid, 'solar', BOT.look[S]); if (s >= 0) cmd({ t: 'build', i: s, type: 'solar' });
       }
       if (unlocked('rig') && mw.max - mw.need >= 4 && afford(C, CFG.buildings.rig.cost.base, 30)) {
@@ -342,12 +348,22 @@ function botThink(B) {
       else B.stuck = (B.stuck || 0) + 1;            // (no free land on its border: boxed in, see botWar)
     }
   }
+  // the space game, each part in a file of its own: the first rocket (ai-launch.js), its colonies (ai-colony.js), helium-3 and
+  // fusion (ai-helium.js), the worlds past the Moon (ai-mars.js), warships (ai-warship.js)
+  if (BOT.moon.goes[S]) {
+    const h = { cmd, can, afford, built, unlocked };
+    botLaunch(B, mine, rich, foes, h);
+    botColony(B, mine, rich, foes, h);
+    botHelium(B, mine, rich, foes, h);
+    botMars(B, mine, rich, foes, h);
+    botWarship(B, mine, rich, foes, h);
+  }
   // 6) what it has none of and can't walk to (skill 2+): a truck from a station, or a boat from a port, to the nearest
   // free deposit of it. Iron once wood and stone come in; stone, or wood, as soon as it's clear there is none near
   if (BOT.vehicles[S] && game.time - B.born > 75 && !B.trip && game.time - (B.voyageAt ?? -1e9) > 100 && !game.expeditions.some(e => e.player === pid && !e.done)) {
     const lacks = r => rate(r) <= 0 && game.time - ((B.walk || {})[r] ?? -1e9) > 30;
-    const r = lacks('stone') ? 'stone' : lacks('wood') ? 'wood' : lacks('iron') && rate('wood') >= 2 && rate('stone') >= 1 ? 'iron' : game.time - (B.needU ?? -1e9) < 60 && lacks('uranium') ? 'uranium' : null;
-    if (r) botVoyage(B, mine, r);
+    const r = lacks('stone') ? 'stone' : lacks('wood') ? 'wood' : lacks('iron') && rate('wood') >= 2 && rate('stone') >= 1 ? 'iron' : !BOT.moon.goes[S] && game.time - (B.needU ?? -1e9) < 60 && lacks('uranium') ? 'uranium' : null;   // (skill 4 and 5: botLaunch fetches uranium)
+    if (r) botVoyage(B, homes, r);
   }
 }
 
@@ -358,9 +374,11 @@ function botPower(B, C, lack, { can, cmd, afford, built, unlocked }) {
   const S = B.skill - 1, P = C.pw, Q = CFG.power, N = CFG.buildings.nuclear, flow = r => (C.prod || {})[r] || 0;
   const sent = myCountries(B.pid).filter(o => o !== C && botLinked(o)).reduce((a, o) => a + ((o.prod || {}).uranium || 0), 0), uran = flow('uranium') + (botLinked(C) ? sent : 0);
   if (uran < (P.nukes + 1) * Q.nukeUranium) B.needU = game.time;   // (pushes and trips look for uranium: botWant, step 6)
+  const he = heliumPower(B, C, lack);
+  if (he !== null) return he;                      // (a fusion plant instead)
   let fund = 0;
   if (unlocked('nuclear') && lack.mw > 60 && !lack.fuel && uran > (P.nukes + 0.3) * Q.nukeUranium && flow('iron') > 0 && storeOf(C, 'iron') >= N.cost.base.iron) {
-    if (!(B.coast && B.coast.c === C.id && can(B.coast.i, 'nuclear')) && !(B.coast && B.coast.c === C.id && game.time < B.coast.at)) B.coast = { c: C.id, i: botCoast(C, B.pid, 'nuclear'), at: game.time + 30 };
+    if (!(B.coast && B.coast.c === C.id && can(B.coast.i, 'nuclear')) && !(B.coast && B.coast.c === C.id && game.time < B.coast.at)) B.coast = { c: C.id, i: S >= 3 ? launchCoast(C, B.pid, 'nuclear') : botCoast(C, B.pid, 'nuclear'), at: game.time + 30 };
     if (B.coast.i >= 0) {
       if (botHas(C, N.cost.base) || (botHas(C, { iron: N.cost.base.iron }) && sent > 0 && botLinked(C) && !C.orders)) { cmd({ t: 'build', i: B.coast.i, type: 'nuclear' }); return 0; }   // (short of uranium only: it orders it from its colony)
       fund = N.cost.base.iron;
@@ -424,7 +442,7 @@ function botPushTarget(C, B) {
     const s = Math.max(4, dd - rad * 0.7) / (want[d.type] ?? (want[d.type] = botWant(B, d.type)));
     if (s < bs) { bs = s; best = { x, y }; }
   }
-  return best || botOpenLand(C, B);
+  return launchPush(C, B) || best || botOpenLand(C, B);   // (first the way to the polar ice, for a rocket's fuel)
 }
 // free land on this country's border, the side with the most room (a few of its border tiles tried, by skill)
 function botOpenLand(C, B) {
@@ -1062,7 +1080,7 @@ function botVoyage(B, mine, r) {
   const C = mine.reduce((a, c) => (!a || c.people > a.people ? c : a), null);
   if (!C || freePeople(C) < 20) return;
   let best = null, bd = Infinity;
-  for (const d of deposits) {                      // by land: the nearest it can drive straight to
+  for (const d of type === 'polar' ? polarIce() : deposits) {   // by land: the nearest it can drive straight to
     if (d.type !== type || !d.tiles.length || worldOf(d.tiles[0]) !== HOME) continue;
     const dd = Math.hypot(d.cx - C.lx, d.cy - C.ly), i = dd < bd && dd < 160 ? d.tiles.find(freeLand) : undefined;
     if (i !== undefined && landPath(C, i % W, (i / W) | 0)) { bd = dd; best = i; }
@@ -1092,14 +1110,14 @@ function botVoyage(B, mine, r) {
   if (game.expeditions.length > before && e.player === pid) {
     const tx = goal % W + 0.5, ty = ((goal / W) | 0) + 0.5;
     B.trip = { id: e.id }; B.voyageAt = game.time;
-    aiNote(`${playerName(pid)} sends a ${kind} to ${r} ${Math.round(Math.hypot(tx - C.lx, ty - C.ly))} tiles away`, [tx, ty]);
+    aiNote(`${playerName(pid)} sends a ${kind} to ${r === 'polar' ? 'polar ice' : r} ${Math.round(Math.hypot(tx - C.lx, ty - C.ly))} tiles away`, [tx, ty]);
   }
 }
 // the shortest way by water from the port at tile `from` to a shore with free land within 9 tiles of a free deposit of this
 // type: the tiles to steer by, every few tiles, or null. It keeps a tile off the coast except at either end.
 function botSeaRoute(from, type) {
   const goal = new Set(), sea = i => biome[i] === OCEAN;
-  for (const d of deposits) if (d.type === type && d.tiles.length && worldOf(d.tiles[0]) === HOME) {
+  for (const d of type === 'polar' ? polarIce() : deposits) if (d.type === type && d.tiles.length && worldOf(d.tiles[0]) === HOME) {
     const i = d.tiles.find(freeLand);
     if (i === undefined) continue;
     const x = i % W, y = (i / W) | 0;
