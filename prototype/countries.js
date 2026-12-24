@@ -1027,6 +1027,7 @@ function recomputeNetwork() {
     let best = -1, bestN = -1;
     for (const [k, n] of tally[pc]) if (k >= 0 && (n > bestN || (k === 0 && n === bestN))) { best = k; bestN = n; }
     if (best < 0) best = newCountry({ player: pieceOwner[pc] - 1 }).id;
+    else if (!game.countries[best].alive) best = liveCountry(best).id;   // (merged a moment ago, in another piece: two that merged into each other would freeze the game)
     for (const [k] of tally[pc]) if (k >= 0 && k !== best && game.countries[k].alive) mergeCountry(game.countries[k], game.countries[best]);
     pieceCountry[pc] = best;
   }
