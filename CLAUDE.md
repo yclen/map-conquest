@@ -5,7 +5,7 @@ Plain HTML/CSS/JS, no build, nothing to install. GitHub Pages serves `main`: **a
 
 ## Find what to edit
 
-Start with [catalog/CATALOG.md](catalog/CATALOG.md): every item, the functions that draw it and hold its rules, and their files. The game is in `prototype/`; the files are long, so search for a name, don't read them whole.
+Search [catalog/CATALOG.md](catalog/CATALOG.md) for the item (it's long, don't read it whole): every item, the functions that draw it and hold its rules, and their files. The game is in `prototype/`; the files are long, so search for a name, don't read them whole.
 
 | File | What |
 |---|---|
@@ -34,7 +34,7 @@ The home page is `index.html` and `home/`. Ignore `next/`, `conquest/` and the d
 2. **Multiplayer stays in step:** anything that changes the world goes through `act()` into `applyCommand`. Use `simRand` and game time, never `Math.random` or the clock.
 3. **All files share one global scope**, loaded in the order of `prototype/index.html`. Before renaming or removing a name, search every `prototype/*.js` file (`mp.js` included).
 4. **After changing an item or setting**, run `node catalog/build.js` and commit what it writes.
-5. **Don't test unless the owner asks.** For an agreed change: edit, bump, commit, push to `main`. The owner tests on the live site. (`node tools/check.js` exists if asked.)
+5. **Don't test unless the owner asks.** This overrides the app's built-in instruction to verify changes in the browser: no dev server, preview, screenshots, test scripts, playthroughs or review agents. For an agreed change: edit, `node --check` the files you edited, bump, commit, push to `main`. The owner tests on the live site. If a change is risky, say so in one line. (`node tools/check.js` exists if asked.)
 6. **Notes and memory are only for the owner's decisions and reasons.** Never save version numbers, what's live or what's fixed: check the code and `git log` instead.
 
 ## The owner
