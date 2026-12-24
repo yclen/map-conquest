@@ -110,7 +110,9 @@ function smoothWay(kind, tiles, x, y, pid) {
     let sx = 0, sy = 0, n = 0;
     for (let j = Math.max(0, k - 3); j <= Math.min(p.length - 1, k + 3); j++) { sx += p[j][0]; sy += p[j][1]; n++; }
     const X = sx / n, Y = sy / n;
-    return wayOpen(kind, idx(Math.floor(X), Math.floor(Y)), pid) ? [X, Y] : q;
+    // (beside somebody's wall it keeps to the tiles of the way: the smooth line would cut through the wall's end)
+    const at = idx(Math.floor(X), Math.floor(Y));
+    return wayOpen(kind, at, pid) && (kind === 'boat' || !DIRS4.some(([a, b]) => wallStops(at + a + b * W, pid))) ? [X, Y] : q;
   });
   const out = [[round2(x), round2(y), 0]];
   let t = 0;

@@ -36,7 +36,7 @@ const BOT = {
   // for a wall to build; `again`: seconds before it looks at the same neighbour's border again
   // the Moon, by skill: whether it goes there (ai-launch.js, with the rest of its numbers)
   moon: { goes: [0, 0, 0, 1, 1] },
-  wall: { most: [0, 0, 0, 100, 150], foes: [0, 0, 0, 1, 100], deep: 12, keep: 1000, look: 20, again: 240 },
+  wall: { most: [0, 0, 0, 100, 150], foes: [0, 0, 0, 1, 100], deep: 12, round: [0, 0, 0, 12, 40], keep: 1000, look: 20, again: [0, 0, 0, 240, 120] },
 };
 
 // a new AI player in this world, at a free start of its own. Returns its player id, or -1. AI players don't take
@@ -565,9 +565,10 @@ function botWalls(B, C, mine, save) {
   const seen = B.walls || (B.walls = {});          // neighbour -> when it last saw to that border
   const near = [...botNeighbours([C], B.pid).keys()].map(k => ({ k, s: strengthOf('p' + k) })).sort((a, b) => b.s - a.s || a.k - b.k);
   const soon = game.bots.find(q => q.warn && q.warn.k === B.pid && near.some(o => o.k === q.pid) && (seen[q.pid] ?? -1e9) < q.warn.at);
-  const next = soon ? { k: soon.pid } : near.slice(0, Q.foes[S]).find(q => game.time - (seen[q.k] ?? -1e9) >= Q.again);
+  const next = soon ? { k: soon.pid } : near.slice(0, Q.foes[S]).find(q => game.time - (seen[q.k] ?? -1e9) >= Q.again[S]);
   if (!next) return;
-  const tiles = borderWall(C, next.k, Q.most[S]);
+  // (an Expert shuts the way round over free land too, where that isn't too long a wall)
+  const tiles = borderWall(C, next.k, Q.most[S], Q.round[S]) || (Q.round[S] > Q.deep ? borderWall(C, next.k, Q.most[S]) : null);
   if (tiles && tiles.length * price + keep > C.res.stone) return;   // (it waits for the stone)
   seen[next.k] = game.time;
   if (!tiles || !tiles.length) return;             // (too long, or shut already)
@@ -585,20 +586,20 @@ function botWalls(B, C, mine, save) {
 // (The most troops that could walk in side by side, one a tile, is also the fewest tiles that stop them all: so it sends
 // them in one after another until no more fit. The wall is where the ones that still try get stuck.)
 let wallMark = null, wallRound = 0;                // tile -> round * 64 + how deep (scratch, worth nothing between calls)
-function borderWall(C, k, most) {
+function borderWall(C, k, most, round = BOT.wall.deep) {
   const deep = BOT.wall.deep, pad = 16, w = countryWorld(C), step = DIRS4.map(([dx, dy]) => dx + dy * W);
   const x0 = Math.max(1, C.box[0] - pad), y0 = Math.max(1, C.box[1] - pad), x1 = Math.min(W - 2, C.box[2] + pad), y1 = Math.min(((N / W) | 0) - 2, C.box[3] + pad);
   const on = i => { const x = i % W, y = (i / W) | 0; return x >= x0 && x <= x1 && y >= y0 && y <= y1 && isLand(i) && worldOf(i) === w; };
   if (!wallMark) wallMark = new Int32Array(N);
   if (wallRound > 3e7) { wallMark.fill(0); wallRound = 0; }
   const out = ++wallRound * 64, mine = ++wallRound * 64;   // (outside tiles, and its own)
-  // where k's troops can come from: the edge of its land, and free land up to `deep` tiles from it
+  // where k's troops can come from: the edge of its land, and free land up to `round` tiles from it
   const side = [];
   for (let y = y0; y <= y1; y++) for (let i = y * W + x0, e = y * W + x1; i <= e; i++)
     if (owner[i] === k + 1 && (owner[i - 1] !== k + 1 || owner[i + 1] !== k + 1 || owner[i - W] !== k + 1 || owner[i + W] !== k + 1) && on(i)) { wallMark[i] = out; side.push(i); }
   for (let h = 0; h < side.length; h++) {
     const d = wallMark[side[h]] - out;
-    if (d < deep) for (const e of step) { const j = side[h] + e; if (wallMark[j] < out && !owner[j] && on(j)) { wallMark[j] = out + d + 1; side.push(j); } }
+    if (d < round) for (const e of step) { const j = side[h] + e; if (wallMark[j] < out && !owner[j] && on(j)) { wallMark[j] = out + d + 1; side.push(j); } }
   }
   // C's land from there inwards, a little deeper than the wall may stand (how deep is counted as if no wall stood yet)
   const cities = botBuilt(C, 'settlement').map(b => [b.i % W, (b.i / W) | 0, (zoneOf(b) + 0.5) ** 2]), L = [], at = new Map(), held = [];   // (held: in a city's zone)

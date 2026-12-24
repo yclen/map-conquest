@@ -755,6 +755,7 @@ function releaseCutLand(dt) {
   for (const i of freed) {                         // (the land first: see eliminate)
     owner[i] = 0; countryOf[i] = -1; game.ownedCount--; game.netDirty = true;   // (its country is recounted)
   }
+  for (const i of freed) wallOff(i, true);         // (its walls fall: they stop nobody on no one's land, and troops seemed to walk through them)
   for (const i of freed) if (building[i]) { cutLines(i); dropFort(i); }   // (its buildings stay, for whoever takes the land)
   // A freed pocket closed in by one player's land (and the sea), like a speck in a notch of your coast, is theirs:
   // a hole in their land they could only fill tile by tile otherwise. A pocket that touches anyone else, or free land,

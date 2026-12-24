@@ -439,7 +439,7 @@ function loadGame(sv) {
   clearBridges();
   for (const [s, b, len, tiles] of sv.bridges || []) addBridge({ s, b, len, tiles });
   wallAt.fill(0);
-  for (const [i, left] of Array.isArray(sv.walls) ? sv.walls : []) if (Number.isInteger(i) && i >= 0 && i < N && isLand(i) && !building[i]) wallAt[i] = clamp(left | 0, 1, CFG.wall.hits);
+  for (const [i, left] of Array.isArray(sv.walls) ? sv.walls : []) if (Number.isInteger(i) && i >= 0 && i < N && isLand(i) && owner[i] && !building[i]) wallAt[i] = clamp(left | 0, 1, CFG.wall.hits);
   findWalls();
   for (const [a, b] of LIVED) for (let t = a; t < b; t++) {
     if (!owner[t]) continue;
@@ -686,12 +686,12 @@ function start() {
   if (ARENA) {                                     // ?arena: the AI test world (prototype/arena.js)
     noSave = true;
     const sc = document.createElement('script');
-    sc.src = 'arena.js?v=528';
+    sc.src = 'arena.js?v=529';
     document.body.appendChild(sc);
   }
   if (params.has('bot')) {                         // ?bot: a simple AI plays your side (prototype/bot.js), for playtesting
     const sc = document.createElement('script');
-    sc.src = 'bot.js?v=528';
+    sc.src = 'bot.js?v=529';
     document.body.appendChild(sc);
   }
   if (params.has('smoke')) smokeTuner(+params.get('smoke'));   // ?smoke: a slider for the charcoal plants' smoke length
