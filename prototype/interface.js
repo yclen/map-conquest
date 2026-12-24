@@ -2267,8 +2267,9 @@ function updateHoverTip() {
   setHudText($('hover-info'), info);
 
   // `ring` [x, y, r] (screen): sit the card beside that ring, not on top of it (the other side if there's no room)
-  const placeTip = (html, bad, ring) => {
+  const placeTip = (html, bad, ring, small = false) => {
     setTooltip(tip, html);
+    tip.classList.toggle('small', small);
     tip.classList.toggle('bad', bad);
     tip.style.display = 'block';
     if (ring) {
@@ -2285,21 +2286,17 @@ function updateHoverTip() {
   if (centreAim()) { tip.style.display = 'none'; return; }
   if (game.aiming) {
     const kind = game.aimKind || 'missile', nuke = kind === 'nuke';
-    const { inR, ready } = pickWeapon(t.x, t.y, kind), o = ready || inR[0], mine = isMine(t.i), rival = !mine && countryAt(t.i);
+    const { inR, ready } = pickWeapon(t.x, t.y, kind), o = ready || inR[0], mine = isMine(t.i);
     // your own cities anywhere in the blast, not just under the aim point (a target next to one still hits it)
     const ownBlast = ownCitiesInBlast(t.x, t.y, kind);
-    const cost = o ? Object.entries(shotCost(o.Wp, o.b.i)).map(([r, n]) => `${n} ${r}`).join(' · ') : '';
-    // how many silos are loaded, or when the next one is; short while your missiles fly, so it hides less of the targets
+    // just one small line, beside the blast circle so it never covers the target: how many silos are loaded, or why it can't
+    // fire. More only for what you'd want to know first: a wall there, your own land or cities in the blast.
     const loaded = inR.filter(q => (q.b.ready || 0) <= game.time).length, lack = ready && missingFor(shotCost(ready.Wp, ready.b.i), countryAt(ready.b.i)), ok = !!ready && !lack;
-    const brief = !nuke && game.missiles.some(m => m.w === 'missile' && !m.done && shotPlayer(m) === ME);
-    placeTip(`<div class="t">${o ? 'Fire a ' + o.Wp.name.toLowerCase() : 'Fire'}: click</div>
-      <div class="${ok ? 'g' : 'r'}">${lack ? `Not enough ${lack}` : ready ? `${inR.length > 1 ? `${loaded} of ${inR.length} silos ready` : 'Ready'} · ${Math.round(o.d)} tiles away` : o ? reloadWait(inR, kind).line : `Out of range (${CFG.buildings[AIMED[kind]].name.toLowerCase()}s reach ${CFG.weapons[kind].range} tiles)`}</div>
-      ${nuke ? `<div class="r">Destroys everything within ${CFG.weapons.nuke.radius} tiles: cities, people, buildings. Air defense can't stop it.</div>` : ''}
-      ${!nuke && wallNear(t.x, t.y) >= 0 ? `<div class="g">Wall: ${missilesWord(wallAt[wallNear(t.x, t.y)])} on this spot to break it</div>` : ''}
-      ${mine ? `<div class="r">That's your own land!</div>` : rival ? `<div class="d">Target: ${rival.full} (${playerName(rival.player)}) · ${fmtNum(rival.people || 0)} people</div>` : ''}
-      ${ownBlast ? `<div class="r">Your own ${ownBlast} inside the blast!</div>` : ''}
-      ${o && !brief ? `<div class="d">Cost: ${cost} · ${o.Wp === CFG.weapons.missile ? `destroys all but cities within ${o.Wp.radius} tiles` : `blast radius ${o.Wp.radius}`}</div>` : ''}
-      ${brief ? '' : `<div class="d">${nuke ? 'K' : 'F'} or Esc to stop aiming${!nuke && silosOf('nuke').length ? ' · K for a nuclear bomb' : ''}</div>`}`, !ok);
+    const wall = nuke ? -1 : wallNear(t.x, t.y);
+    placeTip(`<div class="${ok ? 'g' : 'r'}">${lack ? `Not enough ${lack}` : ready ? `${inR.length > 1 ? `${loaded} of ${inR.length} ready` : 'Ready'}` : o ? reloadWait(inR, kind).line : 'Out of range'}</div>
+      ${wall >= 0 ? `<div class="g">Wall: ${missilesWord(wallAt[wall])} to break it</div>` : ''}
+      ${ownBlast ? `<div class="r">Your own ${ownBlast} inside the blast!</div>` : mine ? `<div class="r">That's your own land!</div>` : ''}`, !ok,
+    [mouse.x, mouse.y, Math.min(blastR(kind, t.x, t.y) * cam.zoom, 120)], true);
     return;
   }
   if (!game.tool && blueprint) {

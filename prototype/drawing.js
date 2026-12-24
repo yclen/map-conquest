@@ -1207,9 +1207,9 @@ function drawHarvestPreview(i, type, z) {
   }, CFG.collectorReach);
   reachRing(i, '#7bd389', z, [5, 5], CFG.collectorReach);
 }
-// pointing at (or near) a settlement shows what it is and how many people live there; nothing is written on it otherwise
+// pointing at (or near) a settlement shows what it is and how many people live there; nothing is written on it otherwise (nor while aiming: it would hide the target)
 function drawSettlementHover(z) {
-  if (!mouse.in || mouse.down >= 0 || pointingAtBody()) return;
+  if (game.aiming || !mouse.in || mouse.down >= 0 || pointingAtBody()) return;
   let best = null, bd = Math.max(20, z * 1.8);
   for (const b of game.buildings) {
     if (b.type !== 'settlement') continue;

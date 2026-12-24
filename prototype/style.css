@@ -317,6 +317,7 @@ body:has(#dpad.show) #tip { display: none; }   /* touch: no tip while you steer 
   padding: 8px 12px; font-size: 11.5px; line-height: 1.5; max-width: 280px;
 }
 #tooltip.bad { border-color: rgba(255, 122, 107, 0.7); }
+#tooltip.small { padding: 3px 8px; font-size: 11px; border-radius: 6px; opacity: 0.9; }   /* (aiming a missile) */
 #tooltip .t { font-size: 13px; font-weight: 700; }
 #tooltip .g { color: var(--good); font-weight: 600; }
 #tooltip .r { color: var(--bad); font-weight: 600; }
