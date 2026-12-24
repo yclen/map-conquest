@@ -362,7 +362,7 @@ function saveGame() {
         f.over || 0, f.h || 0, f.vh || 0, f.gx ?? null, f.gy ?? null, f.gvx || 0, f.gvy || 0, f.left ? 1 : 0, f.crew || 0, f.kit || null,
         f.ship ? [f.sn, f.hp ?? 1, f.dock ?? null, f.heat || 0, f.hot ? 1 : 0] : null, f.player ?? 0, f.trip || null, f.hold || null, f.inf ? 1 : 0]),
       runs, cam: { x: cam.x, y: cam.y, zoom: cam.zoom, follow: cam.follow, offX: cam.offX, offY: cam.offY, a0: cam.a0 },
-      players: game.players || null, bots: game.bots || null, botMood: game.botMood || null, settings: game.settings || null, peaks: game.peaks || null, rs: game.rs ?? null, cheaters: game.cheaters || null, nuked: game.nuked || null, boiled: game.boiled || null, landed: game.landed, shipN: game.shipN || 0,   // a shared world's players
+      players: game.players || null, bots: game.bots || null, settings: game.settings || null, peaks: game.peaks || null, rs: game.rs ?? null, cheaters: game.cheaters || null, nuked: game.nuked || null, boiled: game.boiled || null, landed: game.landed, shipN: game.shipN || 0,   // a shared world's players
       lobby: game.lobby || null, extraDeps: game.extraDeps || null,   // (a new game still waiting to start; deposits laid since the map was made)
     };
     localStorage.setItem(SAVE_KEY, JSON.stringify(data));
@@ -471,7 +471,6 @@ function loadGame(sv) {
   scarCraters();                                   // the nuked wasteland, and the deposits it took
   if (sv.players) { game.players = sv.players; game.peaks = sv.peaks || [sv.peakPop]; game.rs = sv.rs ?? 1; }
   else if (Array.isArray(sv.peaks)) game.peaks = sv.peaks;   // a solo world keeps each player's peak too
-  game.botMood = ['peaceful', 'easy', 'hard'].includes(sv.botMood) ? sv.botMood : 'easy';   // how keen AI players are on war
   game.settings = worldSettingsFrom(k => sv.settings && typeof sv.settings === 'object' ? sv.settings[k] : null);   // (world-settings.js; older saves: the defaults)
   game.bots = Array.isArray(sv.bots) ? sv.bots : [];   // computer players (aiplayer.js) carry on where they were
   recomputeNetwork();
@@ -598,7 +597,6 @@ function applyAs(pid, cmd) {
       case 'untruce': return breakTruce(cmd.to);
       case 'join': return joinPlayer(PID, cmd);   // (only the host makes these: mp.js drops one sent by a guest)
       case 'addbot': return PID === 0 ? addBot(+cmd.skill || 3) : undefined;   // a computer player (aiplayer.js): the host's to add
-      case 'botmood': return PID === 0 ? setBotMood(cmd.mood) : undefined;   // how keen AI players are on war: the host's to set
       case 'rejoin': return rejoin(PID, spotOf(cmd));   // out of the game: a fresh start in the same world (where they tapped)
       case 'spawn': return spawnPlayer(PID, spotOf(cmd));   // a player who just joined: their start, where they tapped
       case 'lobbypick': return lobbyPick(PID, spotOf(cmd));   // a new game, waiting: where this player wants to start (countries.js)
@@ -686,12 +684,12 @@ function start() {
   if (ARENA) {                                     // ?arena: the AI test world (prototype/arena.js)
     noSave = true;
     const sc = document.createElement('script');
-    sc.src = 'arena.js?v=532';
+    sc.src = 'arena.js?v=533';
     document.body.appendChild(sc);
   }
   if (params.has('bot')) {                         // ?bot: a simple AI plays your side (prototype/bot.js), for playtesting
     const sc = document.createElement('script');
-    sc.src = 'bot.js?v=532';
+    sc.src = 'bot.js?v=533';
     document.body.appendChild(sc);
   }
   if (params.has('smoke')) smokeTuner(+params.get('smoke'));   // ?smoke: a slider for the charcoal plants' smoke length

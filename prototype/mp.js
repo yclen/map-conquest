@@ -688,12 +688,11 @@ const NET = (() => {
     const st = small ? 'font-size:8px;letter-spacing:0;white-space:nowrap' : 'letter-spacing:1px';
     return `<span style="${st}"><span style="color:#f2c14e">${'▮'.repeat(k)}</span><span style="opacity:0.25">${'▮'.repeat(5 - k)}</span></span>`;
   }
-  // the host's AI controls, at the top of the ▾ list (and of the phone's Players tab): add an AI player at a level,
-  // and how keen they all are on war (the 'addbot' and 'botmood' commands). Guests see just the list.
+  // the host's AI controls, at the top of the ▾ list (and of the phone's Players tab): add an AI player at a level
+  // (the 'addbot' command). Guests see just the list.
   function aiCtl() {
     if (typeof addBot !== 'function' || S.role !== 'host') return '';
-    return `<div class="mp-aim"><div class="mp-aim-r"><span>Add</span>${BOT.names.map((n, k) => `<button data-skill="${k + 1}" title="Add an AI ${n} to this world">${n}</button>`).join('')}</div>
-      <div class="mp-aim-r"><span>War</span>${Object.keys(MOODS).map(m => `<button data-mood="${m}"${botMood() === m ? ' class="on"' : ''} title="${MOODS[m]}: ${MOOD_TXT[m]}">${MOODS[m]}</button>`).join('')}</div></div>`;
+    return `<div class="mp-aim"><div class="mp-aim-r"><span>Add</span>${BOT.names.map((n, k) => `<button data-skill="${k + 1}" title="Add an AI ${n} to this world">${n}</button>`).join('')}</div></div>`;
   }
   function aiCtlClick(e) {
     const pr = e.target.closest('[data-p]');         // a player's name: fly to them (phones: and fold the sheet down)
@@ -705,13 +704,10 @@ const NET = (() => {
     const b = e.target.closest('.mp-aim button');
     if (!b) return;
     e.stopPropagation();
-    if (b.dataset.mood) act({ t: 'botmood', mood: b.dataset.mood });
-    else {
-      const pid = act({ t: 'addbot', skill: +b.dataset.skill });
-      if (pid >= 0) { const c = myCountries(pid)[0]; if (c) flyCam(c.lx, c.ly, cam.zoom); }
-      else toast('No room for another AI player in this world');
-    }
-    renderPlayers();                               // (the chip's count, the lit setting, the lists)
+    const pid = act({ t: 'addbot', skill: +b.dataset.skill });
+    if (pid >= 0) { const c = myCountries(pid)[0]; if (c) flyCam(c.lx, c.ly, cam.zoom); }
+    else toast('No room for another AI player in this world');
+    renderPlayers();                               // (the chip's count, the lists)
   }
   // the ▾ on the list at the top (on the "+ 20 AI" chip, or at the end): every player in a dropdown, with their level
   function aiDrop(open) {

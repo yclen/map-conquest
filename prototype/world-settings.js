@@ -22,15 +22,14 @@ const WORLD_SETTINGS = [
   { key: 'mode', name: 'Game', def: 0, choices: [[0, 'Normal'], [1, 'Test flight']] },
   { key: 'ai', name: 'AI players', hint: 'How many computer players the new map starts with', min: 0, max: 100, def: 50, phone: 20 },   // (a phone that hosts works out every one of them)
   { key: 'aiskill', name: 'AI strength', def: 1,
-    choices: [[1, 'Novice'], [2, 'Learner'], [3, 'Player'], [4, 'Veteran'], [5, 'Expert'], [0, 'Mix']] },
+    choices: [
+      [1, 'Novice', 'Easy. They never start a war and hardly fight back.'],
+      [2, 'Learner', 'They never start a war, but they fight back.'],
+      [3, 'Player', 'They attack neighbours who look weak, you too.'],
+      [4, 'Veteran', 'They attack more often, fire missiles and build walls.'],
+      [5, 'Expert', 'Extremely hard. They attack anyone, you too, whenever it helps them grow.'],
+      [0, 'Mix', 'Some of each. About 1 in 10 is an Expert.']] },
   { key: 'aiturret', name: 'AI build gun turrets', def: 0, choices: [[0, 'No'], [1, 'Yes']] },
-  // how keen AI players are to start wars with people, how hard they hit and how readily they make peace (AGGRO in aiplayer.js)
-  { key: 'aiaggro', name: 'AI aggression', def: 3, choices: [
-    [1, 'Peaceful', 'They never start a war with you. Attack them and they fight back, and take any truce you offer.'],
-    [2, 'Calm', 'Only Player strength and up attack you, rarely and not before 20 minutes, and they take any truce you offer.'],
-    [3, 'Normal', 'As the normal game: Player strength and up attack you when you look weak, from 10 minutes in. Novices never do.'],
-    [4, 'Aggressive', 'Every AI, Novices too, attacks you often, from 6 minutes in, pushes harder and makes peace later.'],
-    [5, 'Relentless', 'Every AI attacks you whenever it can, from 3 minutes in, with big pushes, and makes peace only when losing.']] },
 ];
 
 // a value as the setting allows it, or its default

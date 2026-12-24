@@ -11,9 +11,6 @@
 const SHIP_AI = {
   goes: [0, 0, 0, 0, 1],              // by skill: builds a warship of its own (one at a time)
   shoots: [0, 0, 0, 1, 1],            // by skill: its silos fire at foes' warships
-  people: 1,                          // 0: its warship never attacks a person (AI players only)
-  peopleCities: 0,                    // 1: it burns a person's cities too, not only their weapons
-  grace: 60,                          // seconds a war with a person has to last before its warship joins in
   // the dock and the build. keepIron, keepStone: what it leaves the country besides the price of its next city; warIron: more, at war;
   // more: how far above that the stock must be to go on, as a share of the ship's cost; heKeep: helium-3 left for each fusion plant
   gap: 20,                            // seconds between two missiles an AI player fires at foes' warships
@@ -25,10 +22,10 @@ const SHIP_AI = {
   // where it parks: tiles from the middle of its targets (the beam is a crater-maker from about 30 to 570 tiles), and as shares of a
   // small world's radius. clear: tiles past a silo's reach; blast: how near a city its reactor's blast would catch
   rings: [300, 240, 370, 170, 440, 520], small: [0.8, 0.5, 1.1], turns: 16, clear: 15, blast: 140,
-  // firing. aims: targets picked a think (at a person: fewer); dwell: seconds on each, town: on a city too far off to crater;
+  // firing. aims: targets picked a think; dwell: seconds on each, town: on a city too far off to crater;
   // sweep: tiles a second; hop: a target further than this is a fresh beam, not a trench on the way there; hot, cool: the heat it
-  // stops at, and starts again at; rest: seconds between bursts at a person; lock: beam strength it takes on a warship at
-  aims: 4, aimsPeople: 2, dwell: 1, town: 4, sweep: 14, hop: 12, hot: 0.75, cool: 0.1, rest: 15, lock: 0.3, tries: 40,
+  // stops at, and starts again at; lock: beam strength it takes on a warship at
+  aims: 4, dwell: 1, town: 4, sweep: 14, hop: 12, hot: 0.75, cool: 0.1, lock: 0.3, tries: 40,
   rank: { airdef: 0, silo: 100, dock: 150, turret: 200, mortar: 250, wall: 300, settlement: 400 },   // what it burns first
 };
 const shipAiPlant = new Set(['fusion', 'nuclear', 'nuke'].map(t => ITEMS[t].code));   // (what goes up when it is burned: isPlant)
@@ -57,10 +54,7 @@ function botWarship(B, mine, rich, foes, h) {
 // ---------- whom it may burn ----------
 // the players at war with it that its warship goes for, in a fixed order
 function shipAiPrey(B, foes) {
-  const Q = SHIP_AI;
-  if (botMood() === 'peaceful') return new Set();
-  return new Set([...foes].filter(k => warWith('p' + k, B.pid) && (k >= BOT_FIRST
-    || (Q.people && !aiRule('aggro').never && game.time - (B.wars?.[k]?.since ?? game.time) >= Q.grace))).sort((a, b) => a - b));
+  return new Set([...foes].filter(k => warWith('p' + k, B.pid)).sort((a, b) => a - b));
 }
 // (asked again every step: a truce ends it at once)
 const shipAiMay = (B, k) => !!B.ship.prey && B.ship.prey.includes(k) && warWith('p' + k, B.pid);
@@ -68,7 +62,7 @@ const shipAiMay = (B, k) => !!B.ship.prey && B.ship.prey.includes(k) && warWith(
 function shipAiTowns(B, P, mine, prey) {
   if (game.time - (P.townsAt ?? -1e9) < 10) return;
   P.townsAt = game.time;
-  P.towns = [...prey].filter(k => k < BOT_FIRST ? SHIP_AI.peopleCities : !botFront(mine, k, 0) || strengthOf('p' + k) > strengthOf('p' + B.pid));
+  P.towns = [...prey].filter(k => !botFront(mine, k, 0) || strengthOf('p' + k) > strengthOf('p' + B.pid));
 }
 // May warship f's beam burn the ground at (x, y)? Not where the burn could touch land, troops or a vehicle of anyone it isn't
 // burning (its own above all), a plant that would go up, or a city it wants whole; nor with a bystander's craft in the way.
@@ -105,7 +99,7 @@ function shipAiHelium(B, mine) {
 // it all the time), the one with the most iron. What that is short of, its supply lines bring, once ordered
 function shipAiDock(B, P, mine, foes, h) {
   const Q = SHIP_AI, D = CFG.buildings.dock, cost = D.cost.base, now = game.time;
-  if (!h.unlocked('dock') || now < (P.look || 0) || botMood() === 'peaceful') return;
+  if (!h.unlocked('dock') || now < (P.look || 0)) return;
   P.look = now + Q.look;
   const U = shipAiSum(mine, 'uranium'), He = shipAiHelium(B, mine);
   if (U.flow <= 0 && U.have < cost.uranium + CFG.warship.cost.uranium) { B.needU = now; return; }   // (pushes and trips look for some: botWant)
@@ -201,7 +195,7 @@ function shipAiPace(B, P, b, foes, h) {
 // a new warship, once there is something to build it from and to fuel it with
 function shipAiBegin(B, P, b, mine, foes, h) {
   const Q = SHIP_AI, C = countryAt(b.i), cost = CFG.warship.cost;
-  if (!C || !C.pw || (C.sat ?? 1) < 0.5 || botMood() === 'peaceful') return;
+  if (!C || !C.pw || (C.sat ?? 1) < 0.5) return;
   const U = shipAiSum(mine, 'uranium'), He = shipAiHelium(B, mine), keep = shipAiKeep(B, C, foes, h);
   if (U.flow <= 0 && U.have < cost.uranium) { B.needU = game.time; return; }
   if (He.flow <= 0 && He.have < Q.go) return;
@@ -341,7 +335,7 @@ function shipAiAim(B, P, f, mine, prey, goals) {
   L.sort((a, b) => a.s - b.s || a.i - b.i);
   const was = P.aims || [], aims = [];
   for (const t of L.slice(0, Q.tries)) {
-    if (aims.length >= (t.k < BOT_FIRST ? Q.aimsPeople : Q.aims)) break;
+    if (aims.length >= Q.aims) break;
     if (shipAiSafe(B, f, ...tileCenter(t.i))) aims.push(t.i);
   }
   if (was.length && aims.includes(was[0])) aims.sort((a, b) => (b === was[0]) - (a === was[0]));   // (what it is burning now comes first)

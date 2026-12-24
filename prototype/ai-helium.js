@@ -51,7 +51,7 @@ function botHelium(B, mine, rich, foes, h) {
     const s = l.grow.find(s => s.got > 0) || (l.ready.length ? null : l.grow[0]);
     if (s) { heliumPush(l.C, s.open, h); continue; }
     // (all in reach is someone's: only from a foe it's at war with anyway)
-    const t = !l.ready.length && !l.works && botMood() !== 'peaceful' && l.sites.find(s => s.foe >= 0 && foes.has(owner[s.foe] - 1));
+    const t = !l.ready.length && !l.works && l.sites.find(s => s.foe >= 0 && foes.has(owner[s.foe] - 1));
     if (t && freePeople(l.C) >= 80) heliumPush(l.C, t.foe, h);
   }
   // the extractors. Until the first one runs, everything goes into one colony

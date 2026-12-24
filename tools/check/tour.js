@@ -129,7 +129,6 @@ async function begin() {
   // (a truce until the last chapter: at war their mortars would blow up each other's reactors, and half the tour with them)
   await order(H, 'offer a truce', { t: 'truce', to: 'p1' }, () => game.offers.some(o => o.from === 0 && o.to === 1));
   await order(G, 'accept a truce', { t: 'truceAns', from: 0, yes: true }, () => inTruce('p0', 'p1'));
-  await order(H, 'AI mood', { t: 'botmood', mood: 'peaceful' }, () => game.botMood === 'peaceful');
   // land: people sent out every way, so there's coast, rock and forest to build on
   for (const w of [H, G]) {
     const [x, y, tiles] = w.call(() => { const c = myCountries(ME)[0]; return [c.lx, c.ly, c.tiles]; });

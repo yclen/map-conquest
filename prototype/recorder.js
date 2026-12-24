@@ -201,7 +201,7 @@
       if (!ready()) return;
       began = true;
       try { name = String(localStorage.getItem('mf-mp-name') || '').slice(0, 24); } catch (e) { /* storage blocked */ }
-      add('start', { at: new Date().toISOString(), seed: SEED, map: [W, DISK_H], phone: TOUCH, screen: [innerWidth, innerHeight], guest: NET.role === 'guest', mood: game.botMood || '',
+      add('start', { at: new Date().toISOString(), seed: SEED, map: [W, DISK_H], phone: TOUCH, screen: [innerWidth, innerHeight], guest: NET.role === 'guest',
         bots: (game.bots || []).map(b => [b.pid, b.skill]), cheat: isCheater(ME), sit: situation(), buildings: buildings() });
       lastState = lastMap = now;
     }
