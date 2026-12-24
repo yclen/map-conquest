@@ -80,7 +80,7 @@ function drawClaimFlash(z, x0, y0, x1, y1) {
   ctx.globalAlpha = 1;
 }
 // "+2 wood" popping up over the tile a collector works, each time it has brought in a few more
-const RES_COLOR = { wood: '#e0a96d', stone: '#d6dade', iron: '#ef9a6a' };
+const RES_COLOR = { wood: '#e0a96d', stone: '#d6dade', iron: '#ef9a6a', uranium: '#7dff5a', helium: '#9fe3ff' };
 const pops = [], popAcc = new WeakMap();
 function stepPops(dt) {
   if (cam.zoom < CFG.cityZoom) { pops.length = 0; return; }   // (too far out to show any)

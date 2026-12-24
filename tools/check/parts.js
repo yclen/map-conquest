@@ -290,7 +290,7 @@ async function settings() {
   const R = (await new Room(3, '&ai=5&aiskill=5&aiturret=1').open()).made(), h = R.host;
   const look = w => w.call(() => ({ settings: JSON.stringify(game.settings), bots: game.bots.length, skills: game.bots.map(B => B.skill).join(','),
     turrets: game.buildings.filter(b => b.type === 'turret' && countryAt(b.i) && countryAt(b.i).player >= BOT_FIRST).length }));
-  const want = JSON.stringify({ ai: 5, aiskill: 5, aiturret: 1 }), first = look(h);
+  const want = JSON.stringify({ mode: 0, ai: 5, aiskill: 5, aiturret: 1, aiaggro: 3 }), first = look(h);
   if (first.settings !== want) throw new Error(`A new world from the link &ai=5&aiskill=5&aiturret=1 has the settings ${first.settings}, not ${want}`);
   if (first.bots !== 5 || first.skills !== '5,5,5,5,5') throw new Error(`Asked for 5 Expert AI players, the new world has ${first.bots}, of skills ${first.skills}`);
   const g = await R.join('guest', PHONE);

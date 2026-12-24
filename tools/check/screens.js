@@ -43,8 +43,8 @@ async function screens(w, pass) {
   w.run('viewWorldAt(MOON.gx, MOON.gy)'); await shown('the Moon'); await shown('the Moon again');
   w.run('toggleMapView()'); await shown('the map'); w.run('toggleMapView(); cancelAll(); goHome()'); await shown('home');
 }
-// A settled world far off: its ground from near and far, a card of each kind of building there, and the panel of a rocket
-// wherever the ones on this screen are (flying themselves, or waiting in orbit)
+// A settled world far off: its ground from near and far, a card of each kind of building there, and this
+// player's rockets on their way
 async function farScreens(w, pass, key) {
   const shown = async what => { w.frame(60); await pass(); if (process.env.CHECK_LOUD) console.log(w.name, key, what); };
   const [x, y] = w.call(k => { const c = myCountries(ME).find(c => countryWorld(c).key === k); return [c.lx, c.ly]; }, key);
@@ -56,9 +56,8 @@ async function farScreens(w, pass, key) {
   }
   w.run('inspect(null)');
   for (const n of w.call(() => game.flights.filter(f => !f.done && !f.ship && (f.player ?? 0) === ME).map(f => f.n))) {
-    w.call(n => takeRocket(game.flights.find(f => f.n === n)), n);
-    await shown('flying it'); await shown('its panel');
-    if (!w.run(`document.getElementById('flight-hud').textContent.trim().length > 3`)) throw new Error(`${w.name}: the panel of a rocket is empty`);
+    w.call(n => { watched = n; const f = game.flights.find(f => f.n === n); cam.x = f.x; cam.y = f.y; }, n);     // (rockets fly by themselves: a click on one watches it go)
+    await shown('watching it'); await shown('watching it go');
     w.run('cancelAll()');
   }
   w.run('goHome()'); await shown('home');
