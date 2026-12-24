@@ -24,10 +24,10 @@ for (const n of listed) if (!pngs.includes(n)) problems.push(`sprites.json lists
 
 // the script that draws a PNG (running it again overwrites a hand-painted one), or null
 const SCRIPTS = ['rocket_sprites', 'moon_town_sprites', 'pixel_sprites', 'charcoal_sprite', 'city_sprites', 'city-ladder/sprites'].map(n => [`tools/${n}.py`, readText(path.join(ROOT, 'tools', n + '.py'))]);
-// (world_sprites.py recolours the Moon's for other worlds: its names are the Moon's without `moon`)
+// (world_sprites.py recolours the Moon's for other worlds: its names are the Moon's without `moon`; the numbered ones are cities)
 const RECOLOURED = readText(path.join(ROOT, 'tools', 'world_sprites.py'));
 const DUSTY = new RegExp(`^(${Object.keys(WORLDS).filter(k => WORLDS[k].look.dusty).join('|')})`);
-const madeBy = n => DUSTY.test(n) && RECOLOURED.includes(`'${n.replace(/^[a-z]+/, '')}'`) ? 'tools/world_sprites.py' : (SCRIPTS.find(([, t]) => t.includes(`'${n}':`) || t.includes(`SPRITES['${n}']`)) || [null])[0];
+const madeBy = n => /^moonCity/.test(n) ? 'tools/space_cities.py' : DUSTY.test(n) && (/(Settle|City|Ruin)\d+$/.test(n) || RECOLOURED.includes(`'${n.replace(/^[a-z]+/, '')}'`)) ? 'tools/world_sprites.py' : (SCRIPTS.find(([, t]) => t.includes(`'${n}':`) || t.includes(`SPRITES['${n}']`)) || [null])[0];
 const pngSize = file => { const b = fs.readFileSync(file); return [b.readUInt32BE(16), b.readUInt32BE(20)]; };
 
 const used = { sprites: new Set(), fx: new Set(), angles: new Set() };
@@ -101,10 +101,11 @@ const onWorld = w => w === 'base' ? '' : worldName(w).replace('the ', '') + ': '
 // a city's pictures, one for each level: [[label, picture] ...], a run of the same picture as one
 function levelLooks(names, w) {
   const out = [], levels = (w === 'base' ? CFG.settlement.levels : CFG.settlement.awayLevels).filter(L => !L.top || WORLDS[w].topCity);
+  const called = w === 'base' ? [] : WORLDS[w].cities.levels || WORLDS.moon.cities.levels, place = onWorld(w).replace(':', '').trim();   // (as levelNameOn in economy.js)
   levels.forEach((L, i) => {
     const name = names[Math.min(i, names.length - 1)], last = out[out.length - 1];
     if (last && last[1] === name) last[0] = last[0].replace(/( and up)?$/, ' and up');
-    else out.push([L.top ? WORLDS[w].topCity : w === 'base' ? L.name : onWorld(w).replace(':', '') + L.name, name]);
+    else out.push([L.top ? WORLDS[w].topCity : w === 'base' ? L.name : called[i].includes('{}') ? called[i].replace('{}', place) : `${place}: ${called[i]}`, name]);
   });
   return out;
 }

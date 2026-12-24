@@ -76,7 +76,7 @@ const ITEMS = {
   // The one housing building: every person lives in one. Its levels, power, zones and storage: CFG.settlement.
   settlement: {
     name: 'Settlement', group: 'Housing', code: 1, color: '#de6d4c',
-    desc: 'A new village: 20 settlers move in and it houses 120. It stores goods, and while it has people, enemies cannot take the land within 5 tiles of it without fighting them. Click a city to upgrade it: there are 16 levels on Earth, from Village and Township up to Teralopolis and Ecumenopolis. Each level holds about two thirds more people than the one before, for less a home, so one great city beats many small ones. Every upgrade needs its power first: one wood burner carries a Village up to a Borough, a Metropolis takes 93 MW, a Megalopolis 1,300 and an Ecumenopolis of 250,000 people 7,500. Bigger cities also use power better: 8 people a MW in a Township, 25 in an Ecumenopolis, so when power is short, one bigger city is the best use of it. A city that loses its power keeps its level, but its people leave over a few minutes, down to about a quarter in the biggest. Cities need 10 tiles between them. On the Moon a Moon Metropolis can become a Moonopolis (an Ariopolis on Aries, Vulcanopolis on Vulcan): 40,000 people under glass domes, once your empire has reached 20,000 people and the colony has a fusion plant. Its life support takes a whole fusion plant\'s power, 24,000 MW.',
+    desc: 'A new village: 20 settlers move in and it houses 120. It stores goods, and while it has people, enemies cannot take the land within 5 tiles of it without fighting them. Click a city to upgrade it: there are 16 levels, on Earth from Village and Township up to Teralopolis and Ecumenopolis. Each level holds about two thirds more people than the one before, for less a home, so one great city beats many small ones. Every upgrade needs its power first: one wood burner carries a Village up to a Borough, a Metropolis takes 93 MW, a Megalopolis 1,300 and an Ecumenopolis of 250,000 people 7,500. Bigger cities also use power better: 8 people a MW in a Township, 25 in an Ecumenopolis, so when power is short, one bigger city is the best use of it. A city that loses its power keeps its level, but its people leave over a few minutes, down to about a quarter in the biggest. Cities need 10 tiles between them. On the Moon and every other world a city has 16 levels of its own, for stone and iron, no wood: from a Landing of 120 people under moon dust to the first glass dome, a Base of 830, a Moon Metropolis of 12,500 and the Moonopolis (an Ariopolis on Aries, a Vulcanopolis on Vulcan, and so on): 40,000 people under glass domes, once your empire has reached 20,000 people and the colony has a fusion plant.',
     howTo: 'Houses more people. Must be 10 tiles from your other cities.',
     unlock: 0, people: 20,
     cost: { base: { wood: 100, stone: 100 }, moon: { stone: 100, iron: 100 } },   // no trees on the Moon, so no wood
@@ -84,13 +84,14 @@ const ITEMS = {
       base: { card: 'settlement', far: 'settlement',   // (Earth's 16 levels: tools/city-ladder/sprites.py, tools/city_sprites.py; sizes: GROWN_CITY in pictures.js)
               map: ['settle1', 'township', 'settle2', 'borough', 'city', 'grandCity', 'cityMetro', 'supercity', 'cityMega', 'hypercity', 'ultracity', 'cityMegalo', 'titanopolis', 'gigalopolis', 'teralopolis', 'ecumenopolis'],
               ruin: ['ruin1', 'ruinTownship', 'ruin2', 'ruinBorough', 'ruinCity', 'ruinGrand', 'ruinMetro', 'ruinSuper', 'ruinMega', 'ruinHyper', 'ruinUltra', 'ruinMegalo', 'ruinTitano', 'ruinGiga', 'ruinTera', 'ruinEcumen'] },
-      moon: { card: 'moonSettlement', far: 'moonSettlement', map: ['moonSettle1', 'moonSettle2', 'moonSettle3', 'moonSettle4', 'moonSettle4', 'moonSettle4', 'moonSettle5'],
-              ruin: ['moonRuin1', 'moonRuin2', 'moonRuin3', 'moonRuin4', 'moonRuin4', 'moonRuin4', 'moonRuin5'] },   // (the last is the Moonopolis, 64x64)
+      moon: { card: 'moonSettlement', far: 'moonSettlement', // (every world's 16: tools/space_cities.py, tools/moon_town_sprites.py; the last is the Moonopolis)
+              map: ['moonSettle1', 'moonCity2', 'moonSettle2', 'moonCity4', 'moonSettle3', 'moonCity6', 'moonSettle4', 'moonCity8', 'moonCity9', 'moonCity10', 'moonCity11', 'moonCity12', 'moonCity13', 'moonCity14', 'moonCity15', 'moonSettle5'],
+              ruin: ['moonRuin1', 'moonCityRuin2', 'moonRuin2', 'moonCityRuin4', 'moonRuin3', 'moonCityRuin6', 'moonRuin4', 'moonCityRuin8', 'moonCityRuin9', 'moonCityRuin10', 'moonCityRuin11', 'moonCityRuin12', 'moonCityRuin13', 'moonCityRuin14', 'moonCityRuin15', 'moonRuin5'] },
     },
     find: {
       draw: ['settleSprite', 'drawSettlementDetail', 'drawMoonopolisLights', 'drawCapitals'], rules: ['upgradeCity', 'upgradeStep', 'settlementCap', 'stepCapitals'],
       settings: ['settlement', 'cityHp', 'underFire', 'storage'], levels: 'settlement.levels',
-      note: 'These are Earth\'s 16 levels, each with its own picture, taller and wider than the one before, with more houses spread further out (GROWN_CITY). The other worlds have a shorter list of their own: CFG.settlement.awayLevels. The houses around a city are separate skins: see Houses.',
+      note: 'These are Earth\'s 16 levels, each with its own picture, taller and wider than the one before, with more houses spread further out (GROWN_CITY). The other worlds have 16 of their own: CFG.settlement.awayLevels. The houses around a city are separate skins: see Houses.',
     },
   },
   // What a city shelled to 0% leaves (never built): empty, it houses and stores nothing and doesn't mend. Whoever
@@ -383,9 +384,9 @@ const ITEMS = {
   },
 };
 // The worlds that wear the Moon's pictures in their own dust (`dusty` in a world's look): moonRig is ariesRig on Aries. (Made by
-// tools/world_sprites.py. The glass city before the last is the same everywhere, and a small moon has no great city.)
+// tools/world_sprites.py.)
 for (const w in WORLDS) if (WORLDS[w].look.dusty) for (const item of Object.values(ITEMS)) {
-  const P = item.pictures, own = n => (n === 'moonSettle4' || n.endsWith('5') && !WORLDS[w].topCity ? n : n.replace(/^moon/, w));
+  const P = item.pictures, own = n => n.replace(/^moon/, w);
   if (!P.moon || item.vehicle || forWorld(item.cantBuild, w)) continue;
   P[w] = Object.fromEntries(Object.entries(P.moon).map(([place, n]) => [place, Array.isArray(n) ? n.map(own) : own(n)]));
 }

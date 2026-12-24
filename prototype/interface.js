@@ -1107,7 +1107,7 @@ const ttSub = () => { const B = Object.keys(CFG.buildings).filter(t => t !== 'ru
 // city levels that unlock with the empire (each world's great city: the Moonopolis) show in the tree too, beside the buildings of their tier
 const techLevels = () => CFG.settlement.awayLevels.map((L, j) => ({ L, lvl: j + 1 })).filter(o => o.L.peak).flatMap(({ L, lvl }) => AWAY.filter(w => w.topCity).map(w => ({ key: `level:${w.key}`, lvl, unlock: L.peak, name: w.topCity, on: w.name,
   icon: SVG[pictureFor('settlement', w.key, 'map', SVG, lvl - 1)],
-  desc: `A city level, not a building: on ${w.the}, open ${withA(levelNameOn(lvl - 1, w))}'s card and upgrade it. It houses ${fmtNum(L.housing)} people under glass domes (${withA(levelNameOn(lvl - 1, w))}: ${fmtNum(levelIn(CFG.settlement.awayLevels, lvl - 1).housing)}), protects ${L.zone} tiles, stores ${+(L.store / levelIn(CFG.settlement.awayLevels, lvl - 1).store).toFixed(1)}× as much and takes ${L.hits} missiles to destroy. Its life support runs on ${fmtNum((L.housing - L.base) / L.perMW)} MW, a whole fusion plant's worth: short of power, its domes stay partly empty, like any city's. Needs a fusion plant in the same colony.`,
+  desc: `A city level, not a building: on ${w.the}, open ${withA(levelNameOn(lvl - 1, w))}'s card and upgrade it. It houses ${fmtNum(L.housing)} people under glass domes (${withA(levelNameOn(lvl - 1, w))}: ${fmtNum(levelIn(CFG.settlement.awayLevels, lvl - 1).housing)}), protects ${L.zone} tiles, stores ${+(L.store / levelIn(CFG.settlement.awayLevels, lvl - 1).store).toFixed(1)}× as much and takes ${L.hits} missiles to destroy. All its homes take ${fmtNum(L.mw)} MW. Needs a fusion plant in the same colony.`,
   cost: forWorld(L.cost, w.key) })));
 function renderTechTree() {
   const peak = game.peakPop, B = CFG.buildings, LV = techLevels();
@@ -2370,10 +2370,10 @@ function updateHoverTip() {
     html += `<div class="d">Crew and cargo: a quarter of ${TC ? TC.short + "'s" : 'the'} free people and stock, at least ${CFG.drive.minCrew} and at most ${CFG.drive.maxCrew[type]} people, and ${CFG.expeditionKit.wood} wood and ${CFG.expeditionKit.stone} stone when it has them</div>`;
     html += `<div class="d">You pick where it goes, and it finds its own way. The colony gets its own ${bdef.vehicle}, linked home along the way it came.</div>`;
   } else if (type === 'settlement') {
-    const S = CFG.settlement, V = S.levels[0];
+    const V = levelDef(1, t.i);
     html += `<div class="g">A village: ${bdef.people} settlers move in from your other cities, and it houses ${V.housing}${TC ? ' in ' + TC.short : ''}</div>`;
     html += `<div class="d">Stores ${fmtNum(CFG.storage.wood.city * V.store)} wood and stone, ${fmtNum(CFG.storage.iron.city * V.store)} iron. Protects the land within ${V.zone} tiles while it has people.</div>`;
-    html += `<div class="d">${say('Click', 'Tap')} it later to upgrade it: Township, Town and on, up to Ecumenopolis.</div>`;
+    html += `<div class="d">${say('Click', 'Tap')} it later to upgrade it: ${levelName(2, t.i)}, ${levelName(3, t.i)} and on, up to ${levelName(16, t.i)}.</div>`;
   } else if (plan && plan.joined) {
     html += `<div class="g">Joins the ${type === 'station' ? 'rail line' : 'shipping lane'} to ${plan.homeName}, with its own ${type === 'station' ? 'train' : 'ship'}${plan.spur ? `: ${plan.spur} tile${plan.spur === 1 ? '' : 's'} of ${type === 'station' ? 'new track' : 'water'} to it` : ''}</div>`;
     html += `<div class="d">Demolish it to take it off the line.</div>`;

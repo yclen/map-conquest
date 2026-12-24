@@ -31,6 +31,7 @@ run `python tools/world_sprites.py`.
 | Group | Names |
 |---|---|
 | Settlements (by level) | `settle1` `township` `settle2` `borough` `city` `grandCity` `cityMetro` `supercity` `cityMega` `hypercity` `ultracity` `cityMegalo` `titanopolis` `gigalopolis` `teralopolis` `ecumenopolis` (tools/city-ladder/sprites.py, tools/city_sprites.py) `settlement` (build-menu icon) |
+| Settlements on the Moon (by level) | `moonSettle1` `moonCity2` `moonSettle2` `moonCity4` `moonSettle3` `moonCity6` `moonSettle4` `moonCity8` ... `moonCity15` `moonSettle5` (tools/moon_town_sprites.py, tools/space_cities.py); every other world's are these in its own colours (tools/world_sprites.py) |
 | Houses round a settlement (the game picks a look per spot) | cottages `house` `houseB` `houseC` `houseD` · townhouses `house2` `house2B` `house2C` · city blocks `house3` `house3B` `house3C` · glass towers (36 px) `house4` `house4B` |
 | Effects: frame strips, one row of square frames (not listed in `sprites.json`; loaded if present) | `blastS` shell · `blastM` missile · `blastA` air burst · `scorch` |
 | Buildings (`portHouse`, `stationHouse`: what a port and a station are drawn with on the map; `port` and `station` are their icons) | `station` `stationHouse` `port` `portHouse` `burner` `rig` `solar` `cabin` `camp` `drill` `pad` `silo` |

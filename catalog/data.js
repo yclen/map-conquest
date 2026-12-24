@@ -17,7 +17,7 @@ window.CATALOG = {
    "id": "settlement",
    "name": "Settlement",
    "group": "Cities",
-   "about": "A new village: 20 settlers move in and it houses 120. It stores goods, and while it has people, enemies cannot take the land within 5 tiles of it without fighting them. Click a city to upgrade it: there are 16 levels on Earth, from Village and Township up to Teralopolis and Ecumenopolis. Each level holds about two thirds more people than the one before, for less a home, so one great city beats many small ones. Every upgrade needs its power first: one wood burner carries a Village up to a Borough, a Metropolis takes 93 MW, a Megalopolis 1,300 and an Ecumenopolis of 250,000 people 7,500. Bigger cities also use power better: 8 people a MW in a Township, 25 in an Ecumenopolis, so when power is short, one bigger city is the best use of it. A city that loses its power keeps its level, but its people leave over a few minutes, down to about a quarter in the biggest. Cities need 10 tiles between them. On the Moon a Moon Metropolis can become a Moonopolis (an Ariopolis on Aries, Vulcanopolis on Vulcan): 40,000 people under glass domes, once your empire has reached 20,000 people and the colony has a fusion plant. Its life support takes a whole fusion plant's power, 24,000 MW.",
+   "about": "A new village: 20 settlers move in and it houses 120. It stores goods, and while it has people, enemies cannot take the land within 5 tiles of it without fighting them. Click a city to upgrade it: there are 16 levels, on Earth from Village and Township up to Teralopolis and Ecumenopolis. Each level holds about two thirds more people than the one before, for less a home, so one great city beats many small ones. Every upgrade needs its power first: one wood burner carries a Village up to a Borough, a Metropolis takes 93 MW, a Megalopolis 1,300 and an Ecumenopolis of 250,000 people 7,500. Bigger cities also use power better: 8 people a MW in a Township, 25 in an Ecumenopolis, so when power is short, one bigger city is the best use of it. A city that loses its power keeps its level, but its people leave over a few minutes, down to about a quarter in the biggest. Cities need 10 tiles between them. On the Moon and every other world a city has 16 levels of its own, for stone and iron, no wood: from a Landing of 120 people under moon dust to the first glass dome, a Base of 830, a Moon Metropolis of 12,500 and the Moonopolis (an Ariopolis on Aries, a Vulcanopolis on Vulcan, and so on): 40,000 people under glass domes, once your empire has reached 20,000 people and the colony has a fusion plant.",
    "facts": [
     [
      "Unlocks at",
@@ -167,32 +167,109 @@ window.CATALOG = {
      "madeBy": "tools/moon_town_sprites.py"
     },
     {
-     "label": "Moon Village",
+     "label": "Moon: Landing",
      "name": "moonSettle1",
      "file": "prototype/sprites/moonSettle1.png",
      "size": 32,
      "madeBy": "tools/moon_town_sprites.py"
     },
     {
-     "label": "Moon Town",
+     "label": "Moon: Camp",
+     "name": "moonCity2",
+     "file": "prototype/sprites/moonCity2.png",
+     "size": 32,
+     "madeBy": "tools/space_cities.py"
+    },
+    {
+     "label": "Moon: Outpost",
      "name": "moonSettle2",
      "file": "prototype/sprites/moonSettle2.png",
      "size": 32,
      "madeBy": "tools/moon_town_sprites.py"
     },
     {
-     "label": "Moon City",
+     "label": "Moon: Habitat",
+     "name": "moonCity4",
+     "file": "prototype/sprites/moonCity4.png",
+     "size": 32,
+     "madeBy": "tools/space_cities.py"
+    },
+    {
+     "label": "Moon: Compound",
      "name": "moonSettle3",
      "file": "prototype/sprites/moonSettle3.png",
      "size": 32,
      "madeBy": "tools/moon_town_sprites.py"
     },
     {
-     "label": "Moon Metropolis and up",
+     "label": "Moon: Base",
+     "name": "moonCity6",
+     "file": "prototype/sprites/moonCity6.png",
+     "size": 32,
+     "madeBy": "tools/space_cities.py"
+    },
+    {
+     "label": "Moon: Main Base",
      "name": "moonSettle4",
      "file": "prototype/sprites/moonSettle4.png",
      "size": 32,
      "madeBy": "tools/moon_town_sprites.py"
+    },
+    {
+     "label": "Moon: Dome Town",
+     "name": "moonCity8",
+     "file": "prototype/sprites/moonCity8.png",
+     "size": 36,
+     "madeBy": "tools/space_cities.py"
+    },
+    {
+     "label": "Moon: Dome City",
+     "name": "moonCity9",
+     "file": "prototype/sprites/moonCity9.png",
+     "size": 39,
+     "madeBy": "tools/space_cities.py"
+    },
+    {
+     "label": "Moon: Grand Dome",
+     "name": "moonCity10",
+     "file": "prototype/sprites/moonCity10.png",
+     "size": 42,
+     "madeBy": "tools/space_cities.py"
+    },
+    {
+     "label": "Moon: Arcology",
+     "name": "moonCity11",
+     "file": "prototype/sprites/moonCity11.png",
+     "size": 45,
+     "madeBy": "tools/space_cities.py"
+    },
+    {
+     "label": "Moon: Grand Arcology",
+     "name": "moonCity12",
+     "file": "prototype/sprites/moonCity12.png",
+     "size": 49,
+     "madeBy": "tools/space_cities.py"
+    },
+    {
+     "label": "Moon Metropolis",
+     "name": "moonCity13",
+     "file": "prototype/sprites/moonCity13.png",
+     "size": 53,
+     "madeBy": "tools/space_cities.py"
+    },
+    {
+     "label": "Moon Supercity",
+     "name": "moonCity14",
+     "file": "prototype/sprites/moonCity14.png",
+     "size": 56,
+     "madeBy": "tools/space_cities.py"
+    },
+    {
+     "label": "Moon Megacity",
+     "name": "moonCity15",
+     "file": "prototype/sprites/moonCity15.png",
+     "size": 60,
+     "madeBy": "tools/space_cities.py"
     },
     {
      "label": "Moonopolis",
@@ -209,32 +286,109 @@ window.CATALOG = {
      "madeBy": "tools/world_sprites.py"
     },
     {
-     "label": "Aries Village",
+     "label": "Aries: Landing",
      "name": "ariesSettle1",
      "file": "prototype/sprites/ariesSettle1.png",
      "size": 32,
      "madeBy": "tools/world_sprites.py"
     },
     {
-     "label": "Aries Town",
+     "label": "Aries: Camp",
+     "name": "ariesCity2",
+     "file": "prototype/sprites/ariesCity2.png",
+     "size": 32,
+     "madeBy": "tools/world_sprites.py"
+    },
+    {
+     "label": "Aries: Outpost",
      "name": "ariesSettle2",
      "file": "prototype/sprites/ariesSettle2.png",
      "size": 32,
      "madeBy": "tools/world_sprites.py"
     },
     {
-     "label": "Aries City",
+     "label": "Aries: Habitat",
+     "name": "ariesCity4",
+     "file": "prototype/sprites/ariesCity4.png",
+     "size": 32,
+     "madeBy": "tools/world_sprites.py"
+    },
+    {
+     "label": "Aries: Compound",
      "name": "ariesSettle3",
      "file": "prototype/sprites/ariesSettle3.png",
      "size": 32,
      "madeBy": "tools/world_sprites.py"
     },
     {
-     "label": "Aries Metropolis and up",
-     "name": "moonSettle4",
-     "file": "prototype/sprites/moonSettle4.png",
+     "label": "Aries: Base",
+     "name": "ariesCity6",
+     "file": "prototype/sprites/ariesCity6.png",
      "size": 32,
-     "madeBy": "tools/moon_town_sprites.py"
+     "madeBy": "tools/world_sprites.py"
+    },
+    {
+     "label": "Aries: Main Base",
+     "name": "ariesSettle4",
+     "file": "prototype/sprites/ariesSettle4.png",
+     "size": 32,
+     "madeBy": "tools/world_sprites.py"
+    },
+    {
+     "label": "Aries: Dome Town",
+     "name": "ariesCity8",
+     "file": "prototype/sprites/ariesCity8.png",
+     "size": 36,
+     "madeBy": "tools/world_sprites.py"
+    },
+    {
+     "label": "Aries: Dome City",
+     "name": "ariesCity9",
+     "file": "prototype/sprites/ariesCity9.png",
+     "size": 39,
+     "madeBy": "tools/world_sprites.py"
+    },
+    {
+     "label": "Aries: Grand Dome",
+     "name": "ariesCity10",
+     "file": "prototype/sprites/ariesCity10.png",
+     "size": 42,
+     "madeBy": "tools/world_sprites.py"
+    },
+    {
+     "label": "Aries: Arcology",
+     "name": "ariesCity11",
+     "file": "prototype/sprites/ariesCity11.png",
+     "size": 45,
+     "madeBy": "tools/world_sprites.py"
+    },
+    {
+     "label": "Aries: Grand Arcology",
+     "name": "ariesCity12",
+     "file": "prototype/sprites/ariesCity12.png",
+     "size": 49,
+     "madeBy": "tools/world_sprites.py"
+    },
+    {
+     "label": "Aries Metropolis",
+     "name": "ariesCity13",
+     "file": "prototype/sprites/ariesCity13.png",
+     "size": 53,
+     "madeBy": "tools/world_sprites.py"
+    },
+    {
+     "label": "Aries Supercity",
+     "name": "ariesCity14",
+     "file": "prototype/sprites/ariesCity14.png",
+     "size": 56,
+     "madeBy": "tools/world_sprites.py"
+    },
+    {
+     "label": "Aries Megacity",
+     "name": "ariesCity15",
+     "file": "prototype/sprites/ariesCity15.png",
+     "size": 60,
+     "madeBy": "tools/world_sprites.py"
     },
     {
      "label": "Ariopolis",
@@ -251,32 +405,109 @@ window.CATALOG = {
      "madeBy": "tools/world_sprites.py"
     },
     {
-     "label": "Vulcan Village",
+     "label": "Vulcan: Landing",
      "name": "vulcanSettle1",
      "file": "prototype/sprites/vulcanSettle1.png",
      "size": 32,
      "madeBy": "tools/world_sprites.py"
     },
     {
-     "label": "Vulcan Town",
+     "label": "Vulcan: Camp",
+     "name": "vulcanCity2",
+     "file": "prototype/sprites/vulcanCity2.png",
+     "size": 32,
+     "madeBy": "tools/world_sprites.py"
+    },
+    {
+     "label": "Vulcan: Outpost",
      "name": "vulcanSettle2",
      "file": "prototype/sprites/vulcanSettle2.png",
      "size": 32,
      "madeBy": "tools/world_sprites.py"
     },
     {
-     "label": "Vulcan City",
+     "label": "Vulcan: Habitat",
+     "name": "vulcanCity4",
+     "file": "prototype/sprites/vulcanCity4.png",
+     "size": 32,
+     "madeBy": "tools/world_sprites.py"
+    },
+    {
+     "label": "Vulcan: Compound",
      "name": "vulcanSettle3",
      "file": "prototype/sprites/vulcanSettle3.png",
      "size": 32,
      "madeBy": "tools/world_sprites.py"
     },
     {
-     "label": "Vulcan Metropolis and up",
-     "name": "moonSettle4",
-     "file": "prototype/sprites/moonSettle4.png",
+     "label": "Vulcan: Base",
+     "name": "vulcanCity6",
+     "file": "prototype/sprites/vulcanCity6.png",
      "size": 32,
-     "madeBy": "tools/moon_town_sprites.py"
+     "madeBy": "tools/world_sprites.py"
+    },
+    {
+     "label": "Vulcan: Main Base",
+     "name": "vulcanSettle4",
+     "file": "prototype/sprites/vulcanSettle4.png",
+     "size": 32,
+     "madeBy": "tools/world_sprites.py"
+    },
+    {
+     "label": "Vulcan: Dome Town",
+     "name": "vulcanCity8",
+     "file": "prototype/sprites/vulcanCity8.png",
+     "size": 36,
+     "madeBy": "tools/world_sprites.py"
+    },
+    {
+     "label": "Vulcan: Dome City",
+     "name": "vulcanCity9",
+     "file": "prototype/sprites/vulcanCity9.png",
+     "size": 39,
+     "madeBy": "tools/world_sprites.py"
+    },
+    {
+     "label": "Vulcan: Grand Dome",
+     "name": "vulcanCity10",
+     "file": "prototype/sprites/vulcanCity10.png",
+     "size": 42,
+     "madeBy": "tools/world_sprites.py"
+    },
+    {
+     "label": "Vulcan: Arcology",
+     "name": "vulcanCity11",
+     "file": "prototype/sprites/vulcanCity11.png",
+     "size": 45,
+     "madeBy": "tools/world_sprites.py"
+    },
+    {
+     "label": "Vulcan: Grand Arcology",
+     "name": "vulcanCity12",
+     "file": "prototype/sprites/vulcanCity12.png",
+     "size": 49,
+     "madeBy": "tools/world_sprites.py"
+    },
+    {
+     "label": "Vulcan Metropolis",
+     "name": "vulcanCity13",
+     "file": "prototype/sprites/vulcanCity13.png",
+     "size": 53,
+     "madeBy": "tools/world_sprites.py"
+    },
+    {
+     "label": "Vulcan Supercity",
+     "name": "vulcanCity14",
+     "file": "prototype/sprites/vulcanCity14.png",
+     "size": 56,
+     "madeBy": "tools/world_sprites.py"
+    },
+    {
+     "label": "Vulcan Megacity",
+     "name": "vulcanCity15",
+     "file": "prototype/sprites/vulcanCity15.png",
+     "size": 60,
+     "madeBy": "tools/world_sprites.py"
     },
     {
      "label": "Vulcanopolis",
@@ -293,32 +524,116 @@ window.CATALOG = {
      "madeBy": "tools/world_sprites.py"
     },
     {
-     "label": "Athena Village",
+     "label": "Athena: Landing",
      "name": "athenaSettle1",
      "file": "prototype/sprites/athenaSettle1.png",
      "size": 32,
      "madeBy": "tools/world_sprites.py"
     },
     {
-     "label": "Athena Town",
+     "label": "Athena: Camp",
+     "name": "athenaCity2",
+     "file": "prototype/sprites/athenaCity2.png",
+     "size": 32,
+     "madeBy": "tools/world_sprites.py"
+    },
+    {
+     "label": "Athena: Outpost",
      "name": "athenaSettle2",
      "file": "prototype/sprites/athenaSettle2.png",
      "size": 32,
      "madeBy": "tools/world_sprites.py"
     },
     {
-     "label": "Athena City",
+     "label": "Athena: Habitat",
+     "name": "athenaCity4",
+     "file": "prototype/sprites/athenaCity4.png",
+     "size": 32,
+     "madeBy": "tools/world_sprites.py"
+    },
+    {
+     "label": "Athena: Compound",
      "name": "athenaSettle3",
      "file": "prototype/sprites/athenaSettle3.png",
      "size": 32,
      "madeBy": "tools/world_sprites.py"
     },
     {
-     "label": "Athena Metropolis and up",
-     "name": "moonSettle4",
-     "file": "prototype/sprites/moonSettle4.png",
+     "label": "Athena: Base",
+     "name": "athenaCity6",
+     "file": "prototype/sprites/athenaCity6.png",
      "size": 32,
-     "madeBy": "tools/moon_town_sprites.py"
+     "madeBy": "tools/world_sprites.py"
+    },
+    {
+     "label": "Athena: Main Base",
+     "name": "athenaSettle4",
+     "file": "prototype/sprites/athenaSettle4.png",
+     "size": 32,
+     "madeBy": "tools/world_sprites.py"
+    },
+    {
+     "label": "Athena: Dome Town",
+     "name": "athenaCity8",
+     "file": "prototype/sprites/athenaCity8.png",
+     "size": 36,
+     "madeBy": "tools/world_sprites.py"
+    },
+    {
+     "label": "Athena: Dome City",
+     "name": "athenaCity9",
+     "file": "prototype/sprites/athenaCity9.png",
+     "size": 39,
+     "madeBy": "tools/world_sprites.py"
+    },
+    {
+     "label": "Athena: Grand Dome",
+     "name": "athenaCity10",
+     "file": "prototype/sprites/athenaCity10.png",
+     "size": 42,
+     "madeBy": "tools/world_sprites.py"
+    },
+    {
+     "label": "Athena: Arcology",
+     "name": "athenaCity11",
+     "file": "prototype/sprites/athenaCity11.png",
+     "size": 45,
+     "madeBy": "tools/world_sprites.py"
+    },
+    {
+     "label": "Athena: Grand Arcology",
+     "name": "athenaCity12",
+     "file": "prototype/sprites/athenaCity12.png",
+     "size": 49,
+     "madeBy": "tools/world_sprites.py"
+    },
+    {
+     "label": "Athena Metropolis",
+     "name": "athenaCity13",
+     "file": "prototype/sprites/athenaCity13.png",
+     "size": 53,
+     "madeBy": "tools/world_sprites.py"
+    },
+    {
+     "label": "Athena Supercity",
+     "name": "athenaCity14",
+     "file": "prototype/sprites/athenaCity14.png",
+     "size": 56,
+     "madeBy": "tools/world_sprites.py"
+    },
+    {
+     "label": "Athena Megacity",
+     "name": "athenaCity15",
+     "file": "prototype/sprites/athenaCity15.png",
+     "size": 60,
+     "madeBy": "tools/world_sprites.py"
+    },
+    {
+     "label": "Athenopolis",
+     "name": "athenaSettle5",
+     "file": "prototype/sprites/athenaSettle5.png",
+     "size": 64,
+     "madeBy": "tools/world_sprites.py"
     },
     {
      "label": "Hermes: build menu",
@@ -328,32 +643,116 @@ window.CATALOG = {
      "madeBy": "tools/world_sprites.py"
     },
     {
-     "label": "Hermes Village",
+     "label": "Hermes: Landing",
      "name": "hermesSettle1",
      "file": "prototype/sprites/hermesSettle1.png",
      "size": 32,
      "madeBy": "tools/world_sprites.py"
     },
     {
-     "label": "Hermes Town",
+     "label": "Hermes: Camp",
+     "name": "hermesCity2",
+     "file": "prototype/sprites/hermesCity2.png",
+     "size": 32,
+     "madeBy": "tools/world_sprites.py"
+    },
+    {
+     "label": "Hermes: Outpost",
      "name": "hermesSettle2",
      "file": "prototype/sprites/hermesSettle2.png",
      "size": 32,
      "madeBy": "tools/world_sprites.py"
     },
     {
-     "label": "Hermes City",
+     "label": "Hermes: Habitat",
+     "name": "hermesCity4",
+     "file": "prototype/sprites/hermesCity4.png",
+     "size": 32,
+     "madeBy": "tools/world_sprites.py"
+    },
+    {
+     "label": "Hermes: Compound",
      "name": "hermesSettle3",
      "file": "prototype/sprites/hermesSettle3.png",
      "size": 32,
      "madeBy": "tools/world_sprites.py"
     },
     {
-     "label": "Hermes Metropolis and up",
-     "name": "moonSettle4",
-     "file": "prototype/sprites/moonSettle4.png",
+     "label": "Hermes: Base",
+     "name": "hermesCity6",
+     "file": "prototype/sprites/hermesCity6.png",
      "size": 32,
-     "madeBy": "tools/moon_town_sprites.py"
+     "madeBy": "tools/world_sprites.py"
+    },
+    {
+     "label": "Hermes: Main Base",
+     "name": "hermesSettle4",
+     "file": "prototype/sprites/hermesSettle4.png",
+     "size": 32,
+     "madeBy": "tools/world_sprites.py"
+    },
+    {
+     "label": "Hermes: Dome Town",
+     "name": "hermesCity8",
+     "file": "prototype/sprites/hermesCity8.png",
+     "size": 36,
+     "madeBy": "tools/world_sprites.py"
+    },
+    {
+     "label": "Hermes: Dome City",
+     "name": "hermesCity9",
+     "file": "prototype/sprites/hermesCity9.png",
+     "size": 39,
+     "madeBy": "tools/world_sprites.py"
+    },
+    {
+     "label": "Hermes: Grand Dome",
+     "name": "hermesCity10",
+     "file": "prototype/sprites/hermesCity10.png",
+     "size": 42,
+     "madeBy": "tools/world_sprites.py"
+    },
+    {
+     "label": "Hermes: Arcology",
+     "name": "hermesCity11",
+     "file": "prototype/sprites/hermesCity11.png",
+     "size": 45,
+     "madeBy": "tools/world_sprites.py"
+    },
+    {
+     "label": "Hermes: Grand Arcology",
+     "name": "hermesCity12",
+     "file": "prototype/sprites/hermesCity12.png",
+     "size": 49,
+     "madeBy": "tools/world_sprites.py"
+    },
+    {
+     "label": "Hermes Metropolis",
+     "name": "hermesCity13",
+     "file": "prototype/sprites/hermesCity13.png",
+     "size": 53,
+     "madeBy": "tools/world_sprites.py"
+    },
+    {
+     "label": "Hermes Supercity",
+     "name": "hermesCity14",
+     "file": "prototype/sprites/hermesCity14.png",
+     "size": 56,
+     "madeBy": "tools/world_sprites.py"
+    },
+    {
+     "label": "Hermes Megacity",
+     "name": "hermesCity15",
+     "file": "prototype/sprites/hermesCity15.png",
+     "size": 60,
+     "madeBy": "tools/world_sprites.py"
+    },
+    {
+     "label": "Hermopolis",
+     "name": "hermesSettle5",
+     "file": "prototype/sprites/hermesSettle5.png",
+     "size": 64,
+     "madeBy": "tools/world_sprites.py"
     },
     {
      "label": "Hephaestus: build menu",
@@ -363,32 +762,116 @@ window.CATALOG = {
      "madeBy": "tools/world_sprites.py"
     },
     {
-     "label": "Hephaestus Village",
+     "label": "Hephaestus: Landing",
      "name": "hephaestusSettle1",
      "file": "prototype/sprites/hephaestusSettle1.png",
      "size": 32,
      "madeBy": "tools/world_sprites.py"
     },
     {
-     "label": "Hephaestus Town",
+     "label": "Hephaestus: Camp",
+     "name": "hephaestusCity2",
+     "file": "prototype/sprites/hephaestusCity2.png",
+     "size": 32,
+     "madeBy": "tools/world_sprites.py"
+    },
+    {
+     "label": "Hephaestus: Outpost",
      "name": "hephaestusSettle2",
      "file": "prototype/sprites/hephaestusSettle2.png",
      "size": 32,
      "madeBy": "tools/world_sprites.py"
     },
     {
-     "label": "Hephaestus City",
+     "label": "Hephaestus: Habitat",
+     "name": "hephaestusCity4",
+     "file": "prototype/sprites/hephaestusCity4.png",
+     "size": 32,
+     "madeBy": "tools/world_sprites.py"
+    },
+    {
+     "label": "Hephaestus: Compound",
      "name": "hephaestusSettle3",
      "file": "prototype/sprites/hephaestusSettle3.png",
      "size": 32,
      "madeBy": "tools/world_sprites.py"
     },
     {
-     "label": "Hephaestus Metropolis and up",
-     "name": "moonSettle4",
-     "file": "prototype/sprites/moonSettle4.png",
+     "label": "Hephaestus: Base",
+     "name": "hephaestusCity6",
+     "file": "prototype/sprites/hephaestusCity6.png",
      "size": 32,
-     "madeBy": "tools/moon_town_sprites.py"
+     "madeBy": "tools/world_sprites.py"
+    },
+    {
+     "label": "Hephaestus: Main Base",
+     "name": "hephaestusSettle4",
+     "file": "prototype/sprites/hephaestusSettle4.png",
+     "size": 32,
+     "madeBy": "tools/world_sprites.py"
+    },
+    {
+     "label": "Hephaestus: Dome Town",
+     "name": "hephaestusCity8",
+     "file": "prototype/sprites/hephaestusCity8.png",
+     "size": 36,
+     "madeBy": "tools/world_sprites.py"
+    },
+    {
+     "label": "Hephaestus: Dome City",
+     "name": "hephaestusCity9",
+     "file": "prototype/sprites/hephaestusCity9.png",
+     "size": 39,
+     "madeBy": "tools/world_sprites.py"
+    },
+    {
+     "label": "Hephaestus: Grand Dome",
+     "name": "hephaestusCity10",
+     "file": "prototype/sprites/hephaestusCity10.png",
+     "size": 42,
+     "madeBy": "tools/world_sprites.py"
+    },
+    {
+     "label": "Hephaestus: Arcology",
+     "name": "hephaestusCity11",
+     "file": "prototype/sprites/hephaestusCity11.png",
+     "size": 45,
+     "madeBy": "tools/world_sprites.py"
+    },
+    {
+     "label": "Hephaestus: Grand Arcology",
+     "name": "hephaestusCity12",
+     "file": "prototype/sprites/hephaestusCity12.png",
+     "size": 49,
+     "madeBy": "tools/world_sprites.py"
+    },
+    {
+     "label": "Hephaestus Metropolis",
+     "name": "hephaestusCity13",
+     "file": "prototype/sprites/hephaestusCity13.png",
+     "size": 53,
+     "madeBy": "tools/world_sprites.py"
+    },
+    {
+     "label": "Hephaestus Supercity",
+     "name": "hephaestusCity14",
+     "file": "prototype/sprites/hephaestusCity14.png",
+     "size": 56,
+     "madeBy": "tools/world_sprites.py"
+    },
+    {
+     "label": "Hephaestus Megacity",
+     "name": "hephaestusCity15",
+     "file": "prototype/sprites/hephaestusCity15.png",
+     "size": 60,
+     "madeBy": "tools/world_sprites.py"
+    },
+    {
+     "label": "Hephaestopolis",
+     "name": "hephaestusSettle5",
+     "file": "prototype/sprites/hephaestusSettle5.png",
+     "size": 64,
+     "madeBy": "tools/world_sprites.py"
     },
     {
      "label": "Triton: build menu",
@@ -398,32 +881,116 @@ window.CATALOG = {
      "madeBy": "tools/world_sprites.py"
     },
     {
-     "label": "Triton Village",
+     "label": "Triton: Landing",
      "name": "tritonSettle1",
      "file": "prototype/sprites/tritonSettle1.png",
      "size": 32,
      "madeBy": "tools/world_sprites.py"
     },
     {
-     "label": "Triton Town",
+     "label": "Triton: Camp",
+     "name": "tritonCity2",
+     "file": "prototype/sprites/tritonCity2.png",
+     "size": 32,
+     "madeBy": "tools/world_sprites.py"
+    },
+    {
+     "label": "Triton: Outpost",
      "name": "tritonSettle2",
      "file": "prototype/sprites/tritonSettle2.png",
      "size": 32,
      "madeBy": "tools/world_sprites.py"
     },
     {
-     "label": "Triton City",
+     "label": "Triton: Habitat",
+     "name": "tritonCity4",
+     "file": "prototype/sprites/tritonCity4.png",
+     "size": 32,
+     "madeBy": "tools/world_sprites.py"
+    },
+    {
+     "label": "Triton: Compound",
      "name": "tritonSettle3",
      "file": "prototype/sprites/tritonSettle3.png",
      "size": 32,
      "madeBy": "tools/world_sprites.py"
     },
     {
-     "label": "Triton Metropolis and up",
-     "name": "moonSettle4",
-     "file": "prototype/sprites/moonSettle4.png",
+     "label": "Triton: Base",
+     "name": "tritonCity6",
+     "file": "prototype/sprites/tritonCity6.png",
      "size": 32,
-     "madeBy": "tools/moon_town_sprites.py"
+     "madeBy": "tools/world_sprites.py"
+    },
+    {
+     "label": "Triton: Main Base",
+     "name": "tritonSettle4",
+     "file": "prototype/sprites/tritonSettle4.png",
+     "size": 32,
+     "madeBy": "tools/world_sprites.py"
+    },
+    {
+     "label": "Triton: Dome Town",
+     "name": "tritonCity8",
+     "file": "prototype/sprites/tritonCity8.png",
+     "size": 36,
+     "madeBy": "tools/world_sprites.py"
+    },
+    {
+     "label": "Triton: Dome City",
+     "name": "tritonCity9",
+     "file": "prototype/sprites/tritonCity9.png",
+     "size": 39,
+     "madeBy": "tools/world_sprites.py"
+    },
+    {
+     "label": "Triton: Grand Dome",
+     "name": "tritonCity10",
+     "file": "prototype/sprites/tritonCity10.png",
+     "size": 42,
+     "madeBy": "tools/world_sprites.py"
+    },
+    {
+     "label": "Triton: Arcology",
+     "name": "tritonCity11",
+     "file": "prototype/sprites/tritonCity11.png",
+     "size": 45,
+     "madeBy": "tools/world_sprites.py"
+    },
+    {
+     "label": "Triton: Grand Arcology",
+     "name": "tritonCity12",
+     "file": "prototype/sprites/tritonCity12.png",
+     "size": 49,
+     "madeBy": "tools/world_sprites.py"
+    },
+    {
+     "label": "Triton Metropolis",
+     "name": "tritonCity13",
+     "file": "prototype/sprites/tritonCity13.png",
+     "size": 53,
+     "madeBy": "tools/world_sprites.py"
+    },
+    {
+     "label": "Triton Supercity",
+     "name": "tritonCity14",
+     "file": "prototype/sprites/tritonCity14.png",
+     "size": 56,
+     "madeBy": "tools/world_sprites.py"
+    },
+    {
+     "label": "Triton Megacity",
+     "name": "tritonCity15",
+     "file": "prototype/sprites/tritonCity15.png",
+     "size": 60,
+     "madeBy": "tools/world_sprites.py"
+    },
+    {
+     "label": "Tritonopolis",
+     "name": "tritonSettle5",
+     "file": "prototype/sprites/tritonSettle5.png",
+     "size": 64,
+     "madeBy": "tools/world_sprites.py"
     },
     {
      "label": "Amphitrite: build menu",
@@ -433,32 +1000,116 @@ window.CATALOG = {
      "madeBy": "tools/world_sprites.py"
     },
     {
-     "label": "Amphitrite Village",
+     "label": "Amphitrite: Landing",
      "name": "amphitriteSettle1",
      "file": "prototype/sprites/amphitriteSettle1.png",
      "size": 32,
      "madeBy": "tools/world_sprites.py"
     },
     {
-     "label": "Amphitrite Town",
+     "label": "Amphitrite: Camp",
+     "name": "amphitriteCity2",
+     "file": "prototype/sprites/amphitriteCity2.png",
+     "size": 32,
+     "madeBy": "tools/world_sprites.py"
+    },
+    {
+     "label": "Amphitrite: Outpost",
      "name": "amphitriteSettle2",
      "file": "prototype/sprites/amphitriteSettle2.png",
      "size": 32,
      "madeBy": "tools/world_sprites.py"
     },
     {
-     "label": "Amphitrite City",
+     "label": "Amphitrite: Habitat",
+     "name": "amphitriteCity4",
+     "file": "prototype/sprites/amphitriteCity4.png",
+     "size": 32,
+     "madeBy": "tools/world_sprites.py"
+    },
+    {
+     "label": "Amphitrite: Compound",
      "name": "amphitriteSettle3",
      "file": "prototype/sprites/amphitriteSettle3.png",
      "size": 32,
      "madeBy": "tools/world_sprites.py"
     },
     {
-     "label": "Amphitrite Metropolis and up",
-     "name": "moonSettle4",
-     "file": "prototype/sprites/moonSettle4.png",
+     "label": "Amphitrite: Base",
+     "name": "amphitriteCity6",
+     "file": "prototype/sprites/amphitriteCity6.png",
      "size": 32,
-     "madeBy": "tools/moon_town_sprites.py"
+     "madeBy": "tools/world_sprites.py"
+    },
+    {
+     "label": "Amphitrite: Main Base",
+     "name": "amphitriteSettle4",
+     "file": "prototype/sprites/amphitriteSettle4.png",
+     "size": 32,
+     "madeBy": "tools/world_sprites.py"
+    },
+    {
+     "label": "Amphitrite: Dome Town",
+     "name": "amphitriteCity8",
+     "file": "prototype/sprites/amphitriteCity8.png",
+     "size": 36,
+     "madeBy": "tools/world_sprites.py"
+    },
+    {
+     "label": "Amphitrite: Dome City",
+     "name": "amphitriteCity9",
+     "file": "prototype/sprites/amphitriteCity9.png",
+     "size": 39,
+     "madeBy": "tools/world_sprites.py"
+    },
+    {
+     "label": "Amphitrite: Grand Dome",
+     "name": "amphitriteCity10",
+     "file": "prototype/sprites/amphitriteCity10.png",
+     "size": 42,
+     "madeBy": "tools/world_sprites.py"
+    },
+    {
+     "label": "Amphitrite: Arcology",
+     "name": "amphitriteCity11",
+     "file": "prototype/sprites/amphitriteCity11.png",
+     "size": 45,
+     "madeBy": "tools/world_sprites.py"
+    },
+    {
+     "label": "Amphitrite: Grand Arcology",
+     "name": "amphitriteCity12",
+     "file": "prototype/sprites/amphitriteCity12.png",
+     "size": 49,
+     "madeBy": "tools/world_sprites.py"
+    },
+    {
+     "label": "Amphitrite Metropolis",
+     "name": "amphitriteCity13",
+     "file": "prototype/sprites/amphitriteCity13.png",
+     "size": 53,
+     "madeBy": "tools/world_sprites.py"
+    },
+    {
+     "label": "Amphitrite Supercity",
+     "name": "amphitriteCity14",
+     "file": "prototype/sprites/amphitriteCity14.png",
+     "size": 56,
+     "madeBy": "tools/world_sprites.py"
+    },
+    {
+     "label": "Amphitrite Megacity",
+     "name": "amphitriteCity15",
+     "file": "prototype/sprites/amphitriteCity15.png",
+     "size": 60,
+     "madeBy": "tools/world_sprites.py"
+    },
+    {
+     "label": "Amphitritopolis",
+     "name": "amphitriteSettle5",
+     "file": "prototype/sprites/amphitriteSettle5.png",
+     "size": 64,
+     "madeBy": "tools/world_sprites.py"
     }
    ],
    "angles": [],
@@ -479,7 +1130,7 @@ window.CATALOG = {
    "settings": [
     {
      "key": "settlement",
-     "value": "{ reach: 12, perMW: 12.5, fuelSec: 120, shrink: 0.01, spacing: 10, shellFloor: 0.1, capitalLevel: 5, levels: [{ name: 'Village', hp: 60, base: 120, housing: 120, zone: 5, store: 1, hits: 1 }, { name: 'Township', hp: 80, base: 192, housing: 200, mw: 1, zone: 5, store: 1.5, hits: 1, cost: { base: { wood: 40, stone: 40 } } }, { name: 'Town', hp: 100, base: 305, housing: 330, mw: 2.9, zone: 6, store: 2, hits: 2, cost: { base: { wood: 60, stone: 60 } } }, { name: 'Borough', hp: 130, base: 475, housing: 550, mw: 7.9, zone: 7, store: 3, hits: 2, cost: { base: { wood: 90, stone: 90 } } }, { name: 'City', hp: 160, base: 710, housing: 920, mw: 20, zone: 8, store: 4, hits: 3, cost: { base: { wood: 120, stone: 135, iron: 25 } } }, { name: 'Grand City', hp: 200, base: 1025, housing: 1530, mw: 45, zone: 9, store: 6, hits: 3, cost: { base: { wood: 165, stone: 185, iron: 60 } } }, { name: 'Metropolis', hp: 240, base: 1425, housing: 2550, mw: 93, zone: 10, store: 8, hits: 4, cost: { base: { wood: 240, stone: 270, iron: 120 } } }, { name: 'Supercity', hp: 290, base: 1960, housing: 4250, mw: 176, zone: 11, store: 11, hits: 4, cost: { base: { wood: 350, stone: 395, iron: 200 } } }, { name: 'Megacity', hp: 340, base: 2700, housing: 7100, mw: 310, zone: 12, store: 16, hits: 5, cost: { base: { wood: 520, stone: 590, iron: 325 } } }, { name: 'Hypercity', hp: 390, base: 3750, housing: 11700, mw: 520, zone: 13, store: 20, hits: 5, cost: { base: { wood: 780, stone: 880, iron: 500 } } }, { name: 'Ultracity', hp: 440, base: 5700, housing: 19500, mw: 825, zone: 13, store: 26, hits: 6, cost: { base: { wood: 1170, stone: 1310, iron: 780 } } }, { name: 'Megalopolis', hp: 510, base: 9000, housing: 32500, mw: 1300, zone: 14, store: 32, hits: 6, cost: { base: { wood: 1750, stone: 1980, iron: 1200 } } }, { name: 'Titanopolis', hp: 600, base: 14400, housing: 54000, mw: 2000, zone: 15, store: 40, hits: 7, cost: { base: { wood: 2600, stone: 3000, iron: 1820 } } }, { name: 'Gigalopolis', hp: 700, base: 23500, housing: 90000, mw: 3100, zone: 16, store: 52, hits: 8, cost: { base: { wood: 3950, stone: 4500, iron: 2800 } } }, { name: 'Teralopolis', hp: 850, base: 38500, housing: 150000, mw: 4800, zone: 17, store: 72, hits: 9, cost: { base: { wood: 6000, stone: 6800, iron: 4200 } } }, { name: 'Ecumenopolis', hp: 1000, base: 63000, housing: 250000, mw: 7500, zone: 18, store: 90, hits: 10, cost: { base: { wood: 9450, stone: 10700, iron: 5500 } } }], awayLevels: [{ name: 'Village', like: 1, hp: 60, base: 120, housing: 120, zone: 5, store: 1, hits: 1 }, { name: 'Town', like: 3, hp: 100, base: 240, housing: 288, zone: 6, store: 2, hits: 2, cost: { base: { wood: 100, stone: 100 }, moon: { stone: 100, iron: 100 } } }, { name: 'City', like: 5, hp: 160, base: 480, housing: 960, zone: 8, store: 4, hits: 3, cost: { base: { stone: 300, iron: 80 } } }, { name: 'Metropolis', like: 7, hp: 240, base: 960, housing: 2400, zone: 10, store: 8, hits: 4, cost: { base: { stone: 450, iron: 150 } } }, { name: 'Megacity', like: 9, hp: 340, base: 1920, housing: 5760, zone: 12, store: 16, hits: 5, cost: { base: { stone: 850, iron: 350 } } }, { name: 'Megalopolis', like: 10.5, hp: 480, base: 3840, housing: 13440, zone: 14, store: 32, hits: 6, cost: { base: { stone: 1700, iron: 700 } } }, { name: 'Great city', like: 12.5, top: true, peak: 20000, hp: 800, base: 7680, housing: 40000, zone: 18, store: 64, hits: 7, perMW: 1.6541666666666666, cost: { base: { stone: 9000, iron: 4000, helium: 100 } } }] }"
+     "value": "{ reach: 12, perMW: 12.5, fuelSec: 120, shrink: 0.01, spacing: 10, shellFloor: 0.1, capitalLevel: 5, levels: [{ name: 'Village', hp: 60, base: 120, housing: 120, zone: 5, store: 1, hits: 1 }, { name: 'Township', hp: 80, base: 192, housing: 200, mw: 1, zone: 5, store: 1.5, hits: 1, cost: { base: { wood: 40, stone: 40 } } }, { name: 'Town', hp: 100, base: 305, housing: 330, mw: 2.9, zone: 6, store: 2, hits: 2, cost: { base: { wood: 60, stone: 60 } } }, { name: 'Borough', hp: 130, base: 475, housing: 550, mw: 7.9, zone: 7, store: 3, hits: 2, cost: { base: { wood: 90, stone: 90 } } }, { name: 'City', hp: 160, base: 710, housing: 920, mw: 20, zone: 8, store: 4, hits: 3, cost: { base: { wood: 120, stone: 135, iron: 25 } } }, { name: 'Grand City', hp: 200, base: 1025, housing: 1530, mw: 45, zone: 9, store: 6, hits: 3, cost: { base: { wood: 165, stone: 185, iron: 60 } } }, { name: 'Metropolis', hp: 240, base: 1425, housing: 2550, mw: 93, zone: 10, store: 8, hits: 4, cost: { base: { wood: 240, stone: 270, iron: 120 } } }, { name: 'Supercity', hp: 290, base: 1960, housing: 4250, mw: 176, zone: 11, store: 11, hits: 4, cost: { base: { wood: 350, stone: 395, iron: 200 } } }, { name: 'Megacity', hp: 340, base: 2700, housing: 7100, mw: 310, zone: 12, store: 16, hits: 5, cost: { base: { wood: 520, stone: 590, iron: 325 } } }, { name: 'Hypercity', hp: 390, base: 3750, housing: 11700, mw: 520, zone: 13, store: 20, hits: 5, cost: { base: { wood: 780, stone: 880, iron: 500 } } }, { name: 'Ultracity', hp: 440, base: 5700, housing: 19500, mw: 825, zone: 13, store: 26, hits: 6, cost: { base: { wood: 1170, stone: 1310, iron: 780 } } }, { name: 'Megalopolis', hp: 510, base: 9000, housing: 32500, mw: 1300, zone: 14, store: 32, hits: 6, cost: { base: { wood: 1750, stone: 1980, iron: 1200 } } }, { name: 'Titanopolis', hp: 600, base: 14400, housing: 54000, mw: 2000, zone: 15, store: 40, hits: 7, cost: { base: { wood: 2600, stone: 3000, iron: 1820 } } }, { name: 'Gigalopolis', hp: 700, base: 23500, housing: 90000, mw: 3100, zone: 16, store: 52, hits: 8, cost: { base: { wood: 3950, stone: 4500, iron: 2800 } } }, { name: 'Teralopolis', hp: 850, base: 38500, housing: 150000, mw: 4800, zone: 17, store: 72, hits: 9, cost: { base: { wood: 6000, stone: 6800, iron: 4200 } } }, { name: 'Ecumenopolis', hp: 1000, base: 63000, housing: 250000, mw: 7500, zone: 18, store: 90, hits: 10, cost: { base: { wood: 9450, stone: 10700, iron: 5500 } } }], awayLevels: [{ name: 'Village', like: 1, hp: 60, base: 120, housing: 120, zone: 5, store: 1, hits: 1 }, { name: 'Township', like: 2, hp: 80, base: 173, housing: 180, mw: 0.8, zone: 5, store: 1.5, hits: 1, cost: { base: { stone: 35, iron: 15 } } }, { name: 'Town', like: 3, hp: 100, base: 238, housing: 265, mw: 2.85, zone: 6, store: 2, hits: 2, cost: { base: { stone: 50, iron: 20 } } }, { name: 'Borough', like: 3.7, hp: 120, base: 312, housing: 385, mw: 7.1, zone: 7, store: 2.5, hits: 2, cost: { base: { stone: 70, iron: 25 } } }, { name: 'City', like: 4.4, hp: 140, base: 400, housing: 560, mw: 14.4, zone: 7, store: 3, hits: 2, cost: { base: { stone: 95, iron: 35 } } }, { name: 'Grand City', like: 5, hp: 160, base: 500, housing: 830, mw: 27.5, zone: 8, store: 4, hits: 3, cost: { base: { stone: 130, iron: 50 } } }, { name: 'Metropolis', like: 5.7, hp: 185, base: 645, housing: 1220, mw: 44.5, zone: 9, store: 5, hits: 3, cost: { base: { stone: 180, iron: 70 } } }, { name: 'Supercity', like: 6.4, hp: 210, base: 810, housing: 1800, mw: 70, zone: 9, store: 6.5, hits: 4, cost: { base: { stone: 245, iron: 100 } } }, { name: 'Megacity', like: 7, hp: 240, base: 1045, housing: 2650, mw: 106, zone: 10, store: 8, hits: 4, cost: { base: { stone: 340, iron: 140 } } }, { name: 'Hypercity', like: 8, hp: 290, base: 1430, housing: 3900, mw: 152, zone: 11, store: 11, hits: 4, cost: { base: { stone: 470, iron: 200 } } }, { name: 'Ultracity', like: 9, hp: 340, base: 1960, housing: 5750, mw: 218, zone: 12, store: 16, hits: 5, cost: { base: { stone: 645, iron: 285 } } }, { name: 'Megalopolis', like: 9.8, hp: 410, base: 2740, housing: 8500, mw: 308, zone: 13, store: 22, hits: 5, cost: { base: { stone: 890, iron: 400 } } }, { name: 'Titanopolis', like: 10.5, hp: 480, base: 3850, housing: 12500, mw: 430, zone: 14, store: 32, hits: 6, cost: { base: { stone: 1230, iron: 565 } } }, { name: 'Gigalopolis', like: 11.2, hp: 570, base: 5150, housing: 18500, mw: 620, zone: 15, store: 40, hits: 6, cost: { base: { stone: 1700, iron: 800 } } }, { name: 'Teralopolis', like: 11.9, hp: 680, base: 6500, housing: 27000, mw: 880, zone: 16, store: 50, hits: 7, cost: { base: { stone: 2350, iron: 1120 } } }, { name: 'Great city', like: 12.5, top: true, peak: 20000, hp: 800, base: 8000, housing: 40000, mw: 1280, zone: 18, store: 64, hits: 7, cost: { base: { stone: 3240, iron: 1580, helium: 100 } } }] }"
     },
     {
      "key": "cityHp",
@@ -760,7 +1411,7 @@ window.CATALOG = {
      }
     ]
    },
-   "note": "These are Earth's 16 levels, each with its own picture, taller and wider than the one before, with more houses spread further out (GROWN_CITY). The other worlds have a shorter list of their own: CFG.settlement.awayLevels. The houses around a city are separate skins: see Houses."
+   "note": "These are Earth's 16 levels, each with its own picture, taller and wider than the one before, with more houses spread further out (GROWN_CITY). The other worlds have 16 of their own: CFG.settlement.awayLevels. The houses around a city are separate skins: see Houses."
   },
   {
    "id": "ruin",
@@ -888,32 +1539,109 @@ window.CATALOG = {
      "madeBy": "tools/city-ladder/sprites.py"
     },
     {
-     "label": "Moon Village",
+     "label": "Moon: Landing",
      "name": "moonRuin1",
      "file": "prototype/sprites/moonRuin1.png",
      "size": 32,
      "madeBy": "tools/pixel_sprites.py"
     },
     {
-     "label": "Moon Town",
+     "label": "Moon: Camp",
+     "name": "moonCityRuin2",
+     "file": "prototype/sprites/moonCityRuin2.png",
+     "size": 32,
+     "madeBy": "tools/space_cities.py"
+    },
+    {
+     "label": "Moon: Outpost",
      "name": "moonRuin2",
      "file": "prototype/sprites/moonRuin2.png",
      "size": 32,
      "madeBy": "tools/pixel_sprites.py"
     },
     {
-     "label": "Moon City",
+     "label": "Moon: Habitat",
+     "name": "moonCityRuin4",
+     "file": "prototype/sprites/moonCityRuin4.png",
+     "size": 32,
+     "madeBy": "tools/space_cities.py"
+    },
+    {
+     "label": "Moon: Compound",
      "name": "moonRuin3",
      "file": "prototype/sprites/moonRuin3.png",
      "size": 32,
      "madeBy": "tools/pixel_sprites.py"
     },
     {
-     "label": "Moon Metropolis and up",
+     "label": "Moon: Base",
+     "name": "moonCityRuin6",
+     "file": "prototype/sprites/moonCityRuin6.png",
+     "size": 32,
+     "madeBy": "tools/space_cities.py"
+    },
+    {
+     "label": "Moon: Main Base",
      "name": "moonRuin4",
      "file": "prototype/sprites/moonRuin4.png",
      "size": 32,
      "madeBy": "tools/pixel_sprites.py"
+    },
+    {
+     "label": "Moon: Dome Town",
+     "name": "moonCityRuin8",
+     "file": "prototype/sprites/moonCityRuin8.png",
+     "size": 36,
+     "madeBy": "tools/space_cities.py"
+    },
+    {
+     "label": "Moon: Dome City",
+     "name": "moonCityRuin9",
+     "file": "prototype/sprites/moonCityRuin9.png",
+     "size": 39,
+     "madeBy": "tools/space_cities.py"
+    },
+    {
+     "label": "Moon: Grand Dome",
+     "name": "moonCityRuin10",
+     "file": "prototype/sprites/moonCityRuin10.png",
+     "size": 42,
+     "madeBy": "tools/space_cities.py"
+    },
+    {
+     "label": "Moon: Arcology",
+     "name": "moonCityRuin11",
+     "file": "prototype/sprites/moonCityRuin11.png",
+     "size": 45,
+     "madeBy": "tools/space_cities.py"
+    },
+    {
+     "label": "Moon: Grand Arcology",
+     "name": "moonCityRuin12",
+     "file": "prototype/sprites/moonCityRuin12.png",
+     "size": 49,
+     "madeBy": "tools/space_cities.py"
+    },
+    {
+     "label": "Moon Metropolis",
+     "name": "moonCityRuin13",
+     "file": "prototype/sprites/moonCityRuin13.png",
+     "size": 53,
+     "madeBy": "tools/space_cities.py"
+    },
+    {
+     "label": "Moon Supercity",
+     "name": "moonCityRuin14",
+     "file": "prototype/sprites/moonCityRuin14.png",
+     "size": 56,
+     "madeBy": "tools/space_cities.py"
+    },
+    {
+     "label": "Moon Megacity",
+     "name": "moonCityRuin15",
+     "file": "prototype/sprites/moonCityRuin15.png",
+     "size": 60,
+     "madeBy": "tools/space_cities.py"
     },
     {
      "label": "Moonopolis",
@@ -923,31 +1651,108 @@ window.CATALOG = {
      "madeBy": null
     },
     {
-     "label": "Aries Village",
+     "label": "Aries: Landing",
      "name": "ariesRuin1",
      "file": "prototype/sprites/ariesRuin1.png",
      "size": 32,
      "madeBy": "tools/world_sprites.py"
     },
     {
-     "label": "Aries Town",
+     "label": "Aries: Camp",
+     "name": "ariesCityRuin2",
+     "file": "prototype/sprites/ariesCityRuin2.png",
+     "size": 32,
+     "madeBy": "tools/world_sprites.py"
+    },
+    {
+     "label": "Aries: Outpost",
      "name": "ariesRuin2",
      "file": "prototype/sprites/ariesRuin2.png",
      "size": 32,
      "madeBy": "tools/world_sprites.py"
     },
     {
-     "label": "Aries City",
+     "label": "Aries: Habitat",
+     "name": "ariesCityRuin4",
+     "file": "prototype/sprites/ariesCityRuin4.png",
+     "size": 32,
+     "madeBy": "tools/world_sprites.py"
+    },
+    {
+     "label": "Aries: Compound",
      "name": "ariesRuin3",
      "file": "prototype/sprites/ariesRuin3.png",
      "size": 32,
      "madeBy": "tools/world_sprites.py"
     },
     {
-     "label": "Aries Metropolis and up",
+     "label": "Aries: Base",
+     "name": "ariesCityRuin6",
+     "file": "prototype/sprites/ariesCityRuin6.png",
+     "size": 32,
+     "madeBy": "tools/world_sprites.py"
+    },
+    {
+     "label": "Aries: Main Base",
      "name": "ariesRuin4",
      "file": "prototype/sprites/ariesRuin4.png",
      "size": 32,
+     "madeBy": "tools/world_sprites.py"
+    },
+    {
+     "label": "Aries: Dome Town",
+     "name": "ariesCityRuin8",
+     "file": "prototype/sprites/ariesCityRuin8.png",
+     "size": 36,
+     "madeBy": "tools/world_sprites.py"
+    },
+    {
+     "label": "Aries: Dome City",
+     "name": "ariesCityRuin9",
+     "file": "prototype/sprites/ariesCityRuin9.png",
+     "size": 39,
+     "madeBy": "tools/world_sprites.py"
+    },
+    {
+     "label": "Aries: Grand Dome",
+     "name": "ariesCityRuin10",
+     "file": "prototype/sprites/ariesCityRuin10.png",
+     "size": 42,
+     "madeBy": "tools/world_sprites.py"
+    },
+    {
+     "label": "Aries: Arcology",
+     "name": "ariesCityRuin11",
+     "file": "prototype/sprites/ariesCityRuin11.png",
+     "size": 45,
+     "madeBy": "tools/world_sprites.py"
+    },
+    {
+     "label": "Aries: Grand Arcology",
+     "name": "ariesCityRuin12",
+     "file": "prototype/sprites/ariesCityRuin12.png",
+     "size": 49,
+     "madeBy": "tools/world_sprites.py"
+    },
+    {
+     "label": "Aries Metropolis",
+     "name": "ariesCityRuin13",
+     "file": "prototype/sprites/ariesCityRuin13.png",
+     "size": 53,
+     "madeBy": "tools/world_sprites.py"
+    },
+    {
+     "label": "Aries Supercity",
+     "name": "ariesCityRuin14",
+     "file": "prototype/sprites/ariesCityRuin14.png",
+     "size": 56,
+     "madeBy": "tools/world_sprites.py"
+    },
+    {
+     "label": "Aries Megacity",
+     "name": "ariesCityRuin15",
+     "file": "prototype/sprites/ariesCityRuin15.png",
+     "size": 60,
      "madeBy": "tools/world_sprites.py"
     },
     {
@@ -958,31 +1763,108 @@ window.CATALOG = {
      "madeBy": "tools/world_sprites.py"
     },
     {
-     "label": "Vulcan Village",
+     "label": "Vulcan: Landing",
      "name": "vulcanRuin1",
      "file": "prototype/sprites/vulcanRuin1.png",
      "size": 32,
      "madeBy": "tools/world_sprites.py"
     },
     {
-     "label": "Vulcan Town",
+     "label": "Vulcan: Camp",
+     "name": "vulcanCityRuin2",
+     "file": "prototype/sprites/vulcanCityRuin2.png",
+     "size": 32,
+     "madeBy": "tools/world_sprites.py"
+    },
+    {
+     "label": "Vulcan: Outpost",
      "name": "vulcanRuin2",
      "file": "prototype/sprites/vulcanRuin2.png",
      "size": 32,
      "madeBy": "tools/world_sprites.py"
     },
     {
-     "label": "Vulcan City",
+     "label": "Vulcan: Habitat",
+     "name": "vulcanCityRuin4",
+     "file": "prototype/sprites/vulcanCityRuin4.png",
+     "size": 32,
+     "madeBy": "tools/world_sprites.py"
+    },
+    {
+     "label": "Vulcan: Compound",
      "name": "vulcanRuin3",
      "file": "prototype/sprites/vulcanRuin3.png",
      "size": 32,
      "madeBy": "tools/world_sprites.py"
     },
     {
-     "label": "Vulcan Metropolis and up",
+     "label": "Vulcan: Base",
+     "name": "vulcanCityRuin6",
+     "file": "prototype/sprites/vulcanCityRuin6.png",
+     "size": 32,
+     "madeBy": "tools/world_sprites.py"
+    },
+    {
+     "label": "Vulcan: Main Base",
      "name": "vulcanRuin4",
      "file": "prototype/sprites/vulcanRuin4.png",
      "size": 32,
+     "madeBy": "tools/world_sprites.py"
+    },
+    {
+     "label": "Vulcan: Dome Town",
+     "name": "vulcanCityRuin8",
+     "file": "prototype/sprites/vulcanCityRuin8.png",
+     "size": 36,
+     "madeBy": "tools/world_sprites.py"
+    },
+    {
+     "label": "Vulcan: Dome City",
+     "name": "vulcanCityRuin9",
+     "file": "prototype/sprites/vulcanCityRuin9.png",
+     "size": 39,
+     "madeBy": "tools/world_sprites.py"
+    },
+    {
+     "label": "Vulcan: Grand Dome",
+     "name": "vulcanCityRuin10",
+     "file": "prototype/sprites/vulcanCityRuin10.png",
+     "size": 42,
+     "madeBy": "tools/world_sprites.py"
+    },
+    {
+     "label": "Vulcan: Arcology",
+     "name": "vulcanCityRuin11",
+     "file": "prototype/sprites/vulcanCityRuin11.png",
+     "size": 45,
+     "madeBy": "tools/world_sprites.py"
+    },
+    {
+     "label": "Vulcan: Grand Arcology",
+     "name": "vulcanCityRuin12",
+     "file": "prototype/sprites/vulcanCityRuin12.png",
+     "size": 49,
+     "madeBy": "tools/world_sprites.py"
+    },
+    {
+     "label": "Vulcan Metropolis",
+     "name": "vulcanCityRuin13",
+     "file": "prototype/sprites/vulcanCityRuin13.png",
+     "size": 53,
+     "madeBy": "tools/world_sprites.py"
+    },
+    {
+     "label": "Vulcan Supercity",
+     "name": "vulcanCityRuin14",
+     "file": "prototype/sprites/vulcanCityRuin14.png",
+     "size": 56,
+     "madeBy": "tools/world_sprites.py"
+    },
+    {
+     "label": "Vulcan Megacity",
+     "name": "vulcanCityRuin15",
+     "file": "prototype/sprites/vulcanCityRuin15.png",
+     "size": 60,
      "madeBy": "tools/world_sprites.py"
     },
     {
@@ -993,143 +1875,563 @@ window.CATALOG = {
      "madeBy": "tools/world_sprites.py"
     },
     {
-     "label": "Athena Village",
+     "label": "Athena: Landing",
      "name": "athenaRuin1",
      "file": "prototype/sprites/athenaRuin1.png",
      "size": 32,
      "madeBy": "tools/world_sprites.py"
     },
     {
-     "label": "Athena Town",
+     "label": "Athena: Camp",
+     "name": "athenaCityRuin2",
+     "file": "prototype/sprites/athenaCityRuin2.png",
+     "size": 32,
+     "madeBy": "tools/world_sprites.py"
+    },
+    {
+     "label": "Athena: Outpost",
      "name": "athenaRuin2",
      "file": "prototype/sprites/athenaRuin2.png",
      "size": 32,
      "madeBy": "tools/world_sprites.py"
     },
     {
-     "label": "Athena City",
+     "label": "Athena: Habitat",
+     "name": "athenaCityRuin4",
+     "file": "prototype/sprites/athenaCityRuin4.png",
+     "size": 32,
+     "madeBy": "tools/world_sprites.py"
+    },
+    {
+     "label": "Athena: Compound",
      "name": "athenaRuin3",
      "file": "prototype/sprites/athenaRuin3.png",
      "size": 32,
      "madeBy": "tools/world_sprites.py"
     },
     {
-     "label": "Athena Metropolis and up",
+     "label": "Athena: Base",
+     "name": "athenaCityRuin6",
+     "file": "prototype/sprites/athenaCityRuin6.png",
+     "size": 32,
+     "madeBy": "tools/world_sprites.py"
+    },
+    {
+     "label": "Athena: Main Base",
      "name": "athenaRuin4",
      "file": "prototype/sprites/athenaRuin4.png",
      "size": 32,
      "madeBy": "tools/world_sprites.py"
     },
     {
-     "label": "Hermes Village",
+     "label": "Athena: Dome Town",
+     "name": "athenaCityRuin8",
+     "file": "prototype/sprites/athenaCityRuin8.png",
+     "size": 36,
+     "madeBy": "tools/world_sprites.py"
+    },
+    {
+     "label": "Athena: Dome City",
+     "name": "athenaCityRuin9",
+     "file": "prototype/sprites/athenaCityRuin9.png",
+     "size": 39,
+     "madeBy": "tools/world_sprites.py"
+    },
+    {
+     "label": "Athena: Grand Dome",
+     "name": "athenaCityRuin10",
+     "file": "prototype/sprites/athenaCityRuin10.png",
+     "size": 42,
+     "madeBy": "tools/world_sprites.py"
+    },
+    {
+     "label": "Athena: Arcology",
+     "name": "athenaCityRuin11",
+     "file": "prototype/sprites/athenaCityRuin11.png",
+     "size": 45,
+     "madeBy": "tools/world_sprites.py"
+    },
+    {
+     "label": "Athena: Grand Arcology",
+     "name": "athenaCityRuin12",
+     "file": "prototype/sprites/athenaCityRuin12.png",
+     "size": 49,
+     "madeBy": "tools/world_sprites.py"
+    },
+    {
+     "label": "Athena Metropolis",
+     "name": "athenaCityRuin13",
+     "file": "prototype/sprites/athenaCityRuin13.png",
+     "size": 53,
+     "madeBy": "tools/world_sprites.py"
+    },
+    {
+     "label": "Athena Supercity",
+     "name": "athenaCityRuin14",
+     "file": "prototype/sprites/athenaCityRuin14.png",
+     "size": 56,
+     "madeBy": "tools/world_sprites.py"
+    },
+    {
+     "label": "Athena Megacity",
+     "name": "athenaCityRuin15",
+     "file": "prototype/sprites/athenaCityRuin15.png",
+     "size": 60,
+     "madeBy": "tools/world_sprites.py"
+    },
+    {
+     "label": "Athenopolis",
+     "name": "athenaRuin5",
+     "file": "prototype/sprites/athenaRuin5.png",
+     "size": 64,
+     "madeBy": "tools/world_sprites.py"
+    },
+    {
+     "label": "Hermes: Landing",
      "name": "hermesRuin1",
      "file": "prototype/sprites/hermesRuin1.png",
      "size": 32,
      "madeBy": "tools/world_sprites.py"
     },
     {
-     "label": "Hermes Town",
+     "label": "Hermes: Camp",
+     "name": "hermesCityRuin2",
+     "file": "prototype/sprites/hermesCityRuin2.png",
+     "size": 32,
+     "madeBy": "tools/world_sprites.py"
+    },
+    {
+     "label": "Hermes: Outpost",
      "name": "hermesRuin2",
      "file": "prototype/sprites/hermesRuin2.png",
      "size": 32,
      "madeBy": "tools/world_sprites.py"
     },
     {
-     "label": "Hermes City",
+     "label": "Hermes: Habitat",
+     "name": "hermesCityRuin4",
+     "file": "prototype/sprites/hermesCityRuin4.png",
+     "size": 32,
+     "madeBy": "tools/world_sprites.py"
+    },
+    {
+     "label": "Hermes: Compound",
      "name": "hermesRuin3",
      "file": "prototype/sprites/hermesRuin3.png",
      "size": 32,
      "madeBy": "tools/world_sprites.py"
     },
     {
-     "label": "Hermes Metropolis and up",
+     "label": "Hermes: Base",
+     "name": "hermesCityRuin6",
+     "file": "prototype/sprites/hermesCityRuin6.png",
+     "size": 32,
+     "madeBy": "tools/world_sprites.py"
+    },
+    {
+     "label": "Hermes: Main Base",
      "name": "hermesRuin4",
      "file": "prototype/sprites/hermesRuin4.png",
      "size": 32,
      "madeBy": "tools/world_sprites.py"
     },
     {
-     "label": "Hephaestus Village",
+     "label": "Hermes: Dome Town",
+     "name": "hermesCityRuin8",
+     "file": "prototype/sprites/hermesCityRuin8.png",
+     "size": 36,
+     "madeBy": "tools/world_sprites.py"
+    },
+    {
+     "label": "Hermes: Dome City",
+     "name": "hermesCityRuin9",
+     "file": "prototype/sprites/hermesCityRuin9.png",
+     "size": 39,
+     "madeBy": "tools/world_sprites.py"
+    },
+    {
+     "label": "Hermes: Grand Dome",
+     "name": "hermesCityRuin10",
+     "file": "prototype/sprites/hermesCityRuin10.png",
+     "size": 42,
+     "madeBy": "tools/world_sprites.py"
+    },
+    {
+     "label": "Hermes: Arcology",
+     "name": "hermesCityRuin11",
+     "file": "prototype/sprites/hermesCityRuin11.png",
+     "size": 45,
+     "madeBy": "tools/world_sprites.py"
+    },
+    {
+     "label": "Hermes: Grand Arcology",
+     "name": "hermesCityRuin12",
+     "file": "prototype/sprites/hermesCityRuin12.png",
+     "size": 49,
+     "madeBy": "tools/world_sprites.py"
+    },
+    {
+     "label": "Hermes Metropolis",
+     "name": "hermesCityRuin13",
+     "file": "prototype/sprites/hermesCityRuin13.png",
+     "size": 53,
+     "madeBy": "tools/world_sprites.py"
+    },
+    {
+     "label": "Hermes Supercity",
+     "name": "hermesCityRuin14",
+     "file": "prototype/sprites/hermesCityRuin14.png",
+     "size": 56,
+     "madeBy": "tools/world_sprites.py"
+    },
+    {
+     "label": "Hermes Megacity",
+     "name": "hermesCityRuin15",
+     "file": "prototype/sprites/hermesCityRuin15.png",
+     "size": 60,
+     "madeBy": "tools/world_sprites.py"
+    },
+    {
+     "label": "Hermopolis",
+     "name": "hermesRuin5",
+     "file": "prototype/sprites/hermesRuin5.png",
+     "size": 64,
+     "madeBy": "tools/world_sprites.py"
+    },
+    {
+     "label": "Hephaestus: Landing",
      "name": "hephaestusRuin1",
      "file": "prototype/sprites/hephaestusRuin1.png",
      "size": 32,
      "madeBy": "tools/world_sprites.py"
     },
     {
-     "label": "Hephaestus Town",
+     "label": "Hephaestus: Camp",
+     "name": "hephaestusCityRuin2",
+     "file": "prototype/sprites/hephaestusCityRuin2.png",
+     "size": 32,
+     "madeBy": "tools/world_sprites.py"
+    },
+    {
+     "label": "Hephaestus: Outpost",
      "name": "hephaestusRuin2",
      "file": "prototype/sprites/hephaestusRuin2.png",
      "size": 32,
      "madeBy": "tools/world_sprites.py"
     },
     {
-     "label": "Hephaestus City",
+     "label": "Hephaestus: Habitat",
+     "name": "hephaestusCityRuin4",
+     "file": "prototype/sprites/hephaestusCityRuin4.png",
+     "size": 32,
+     "madeBy": "tools/world_sprites.py"
+    },
+    {
+     "label": "Hephaestus: Compound",
      "name": "hephaestusRuin3",
      "file": "prototype/sprites/hephaestusRuin3.png",
      "size": 32,
      "madeBy": "tools/world_sprites.py"
     },
     {
-     "label": "Hephaestus Metropolis and up",
+     "label": "Hephaestus: Base",
+     "name": "hephaestusCityRuin6",
+     "file": "prototype/sprites/hephaestusCityRuin6.png",
+     "size": 32,
+     "madeBy": "tools/world_sprites.py"
+    },
+    {
+     "label": "Hephaestus: Main Base",
      "name": "hephaestusRuin4",
      "file": "prototype/sprites/hephaestusRuin4.png",
      "size": 32,
      "madeBy": "tools/world_sprites.py"
     },
     {
-     "label": "Triton Village",
+     "label": "Hephaestus: Dome Town",
+     "name": "hephaestusCityRuin8",
+     "file": "prototype/sprites/hephaestusCityRuin8.png",
+     "size": 36,
+     "madeBy": "tools/world_sprites.py"
+    },
+    {
+     "label": "Hephaestus: Dome City",
+     "name": "hephaestusCityRuin9",
+     "file": "prototype/sprites/hephaestusCityRuin9.png",
+     "size": 39,
+     "madeBy": "tools/world_sprites.py"
+    },
+    {
+     "label": "Hephaestus: Grand Dome",
+     "name": "hephaestusCityRuin10",
+     "file": "prototype/sprites/hephaestusCityRuin10.png",
+     "size": 42,
+     "madeBy": "tools/world_sprites.py"
+    },
+    {
+     "label": "Hephaestus: Arcology",
+     "name": "hephaestusCityRuin11",
+     "file": "prototype/sprites/hephaestusCityRuin11.png",
+     "size": 45,
+     "madeBy": "tools/world_sprites.py"
+    },
+    {
+     "label": "Hephaestus: Grand Arcology",
+     "name": "hephaestusCityRuin12",
+     "file": "prototype/sprites/hephaestusCityRuin12.png",
+     "size": 49,
+     "madeBy": "tools/world_sprites.py"
+    },
+    {
+     "label": "Hephaestus Metropolis",
+     "name": "hephaestusCityRuin13",
+     "file": "prototype/sprites/hephaestusCityRuin13.png",
+     "size": 53,
+     "madeBy": "tools/world_sprites.py"
+    },
+    {
+     "label": "Hephaestus Supercity",
+     "name": "hephaestusCityRuin14",
+     "file": "prototype/sprites/hephaestusCityRuin14.png",
+     "size": 56,
+     "madeBy": "tools/world_sprites.py"
+    },
+    {
+     "label": "Hephaestus Megacity",
+     "name": "hephaestusCityRuin15",
+     "file": "prototype/sprites/hephaestusCityRuin15.png",
+     "size": 60,
+     "madeBy": "tools/world_sprites.py"
+    },
+    {
+     "label": "Hephaestopolis",
+     "name": "hephaestusRuin5",
+     "file": "prototype/sprites/hephaestusRuin5.png",
+     "size": 64,
+     "madeBy": "tools/world_sprites.py"
+    },
+    {
+     "label": "Triton: Landing",
      "name": "tritonRuin1",
      "file": "prototype/sprites/tritonRuin1.png",
      "size": 32,
      "madeBy": "tools/world_sprites.py"
     },
     {
-     "label": "Triton Town",
+     "label": "Triton: Camp",
+     "name": "tritonCityRuin2",
+     "file": "prototype/sprites/tritonCityRuin2.png",
+     "size": 32,
+     "madeBy": "tools/world_sprites.py"
+    },
+    {
+     "label": "Triton: Outpost",
      "name": "tritonRuin2",
      "file": "prototype/sprites/tritonRuin2.png",
      "size": 32,
      "madeBy": "tools/world_sprites.py"
     },
     {
-     "label": "Triton City",
+     "label": "Triton: Habitat",
+     "name": "tritonCityRuin4",
+     "file": "prototype/sprites/tritonCityRuin4.png",
+     "size": 32,
+     "madeBy": "tools/world_sprites.py"
+    },
+    {
+     "label": "Triton: Compound",
      "name": "tritonRuin3",
      "file": "prototype/sprites/tritonRuin3.png",
      "size": 32,
      "madeBy": "tools/world_sprites.py"
     },
     {
-     "label": "Triton Metropolis and up",
+     "label": "Triton: Base",
+     "name": "tritonCityRuin6",
+     "file": "prototype/sprites/tritonCityRuin6.png",
+     "size": 32,
+     "madeBy": "tools/world_sprites.py"
+    },
+    {
+     "label": "Triton: Main Base",
      "name": "tritonRuin4",
      "file": "prototype/sprites/tritonRuin4.png",
      "size": 32,
      "madeBy": "tools/world_sprites.py"
     },
     {
-     "label": "Amphitrite Village",
+     "label": "Triton: Dome Town",
+     "name": "tritonCityRuin8",
+     "file": "prototype/sprites/tritonCityRuin8.png",
+     "size": 36,
+     "madeBy": "tools/world_sprites.py"
+    },
+    {
+     "label": "Triton: Dome City",
+     "name": "tritonCityRuin9",
+     "file": "prototype/sprites/tritonCityRuin9.png",
+     "size": 39,
+     "madeBy": "tools/world_sprites.py"
+    },
+    {
+     "label": "Triton: Grand Dome",
+     "name": "tritonCityRuin10",
+     "file": "prototype/sprites/tritonCityRuin10.png",
+     "size": 42,
+     "madeBy": "tools/world_sprites.py"
+    },
+    {
+     "label": "Triton: Arcology",
+     "name": "tritonCityRuin11",
+     "file": "prototype/sprites/tritonCityRuin11.png",
+     "size": 45,
+     "madeBy": "tools/world_sprites.py"
+    },
+    {
+     "label": "Triton: Grand Arcology",
+     "name": "tritonCityRuin12",
+     "file": "prototype/sprites/tritonCityRuin12.png",
+     "size": 49,
+     "madeBy": "tools/world_sprites.py"
+    },
+    {
+     "label": "Triton Metropolis",
+     "name": "tritonCityRuin13",
+     "file": "prototype/sprites/tritonCityRuin13.png",
+     "size": 53,
+     "madeBy": "tools/world_sprites.py"
+    },
+    {
+     "label": "Triton Supercity",
+     "name": "tritonCityRuin14",
+     "file": "prototype/sprites/tritonCityRuin14.png",
+     "size": 56,
+     "madeBy": "tools/world_sprites.py"
+    },
+    {
+     "label": "Triton Megacity",
+     "name": "tritonCityRuin15",
+     "file": "prototype/sprites/tritonCityRuin15.png",
+     "size": 60,
+     "madeBy": "tools/world_sprites.py"
+    },
+    {
+     "label": "Tritonopolis",
+     "name": "tritonRuin5",
+     "file": "prototype/sprites/tritonRuin5.png",
+     "size": 64,
+     "madeBy": "tools/world_sprites.py"
+    },
+    {
+     "label": "Amphitrite: Landing",
      "name": "amphitriteRuin1",
      "file": "prototype/sprites/amphitriteRuin1.png",
      "size": 32,
      "madeBy": "tools/world_sprites.py"
     },
     {
-     "label": "Amphitrite Town",
+     "label": "Amphitrite: Camp",
+     "name": "amphitriteCityRuin2",
+     "file": "prototype/sprites/amphitriteCityRuin2.png",
+     "size": 32,
+     "madeBy": "tools/world_sprites.py"
+    },
+    {
+     "label": "Amphitrite: Outpost",
      "name": "amphitriteRuin2",
      "file": "prototype/sprites/amphitriteRuin2.png",
      "size": 32,
      "madeBy": "tools/world_sprites.py"
     },
     {
-     "label": "Amphitrite City",
+     "label": "Amphitrite: Habitat",
+     "name": "amphitriteCityRuin4",
+     "file": "prototype/sprites/amphitriteCityRuin4.png",
+     "size": 32,
+     "madeBy": "tools/world_sprites.py"
+    },
+    {
+     "label": "Amphitrite: Compound",
      "name": "amphitriteRuin3",
      "file": "prototype/sprites/amphitriteRuin3.png",
      "size": 32,
      "madeBy": "tools/world_sprites.py"
     },
     {
-     "label": "Amphitrite Metropolis and up",
+     "label": "Amphitrite: Base",
+     "name": "amphitriteCityRuin6",
+     "file": "prototype/sprites/amphitriteCityRuin6.png",
+     "size": 32,
+     "madeBy": "tools/world_sprites.py"
+    },
+    {
+     "label": "Amphitrite: Main Base",
      "name": "amphitriteRuin4",
      "file": "prototype/sprites/amphitriteRuin4.png",
      "size": 32,
+     "madeBy": "tools/world_sprites.py"
+    },
+    {
+     "label": "Amphitrite: Dome Town",
+     "name": "amphitriteCityRuin8",
+     "file": "prototype/sprites/amphitriteCityRuin8.png",
+     "size": 36,
+     "madeBy": "tools/world_sprites.py"
+    },
+    {
+     "label": "Amphitrite: Dome City",
+     "name": "amphitriteCityRuin9",
+     "file": "prototype/sprites/amphitriteCityRuin9.png",
+     "size": 39,
+     "madeBy": "tools/world_sprites.py"
+    },
+    {
+     "label": "Amphitrite: Grand Dome",
+     "name": "amphitriteCityRuin10",
+     "file": "prototype/sprites/amphitriteCityRuin10.png",
+     "size": 42,
+     "madeBy": "tools/world_sprites.py"
+    },
+    {
+     "label": "Amphitrite: Arcology",
+     "name": "amphitriteCityRuin11",
+     "file": "prototype/sprites/amphitriteCityRuin11.png",
+     "size": 45,
+     "madeBy": "tools/world_sprites.py"
+    },
+    {
+     "label": "Amphitrite: Grand Arcology",
+     "name": "amphitriteCityRuin12",
+     "file": "prototype/sprites/amphitriteCityRuin12.png",
+     "size": 49,
+     "madeBy": "tools/world_sprites.py"
+    },
+    {
+     "label": "Amphitrite Metropolis",
+     "name": "amphitriteCityRuin13",
+     "file": "prototype/sprites/amphitriteCityRuin13.png",
+     "size": 53,
+     "madeBy": "tools/world_sprites.py"
+    },
+    {
+     "label": "Amphitrite Supercity",
+     "name": "amphitriteCityRuin14",
+     "file": "prototype/sprites/amphitriteCityRuin14.png",
+     "size": 56,
+     "madeBy": "tools/world_sprites.py"
+    },
+    {
+     "label": "Amphitrite Megacity",
+     "name": "amphitriteCityRuin15",
+     "file": "prototype/sprites/amphitriteCityRuin15.png",
+     "size": 60,
+     "madeBy": "tools/world_sprites.py"
+    },
+    {
+     "label": "Amphitritopolis",
+     "name": "amphitriteRuin5",
+     "file": "prototype/sprites/amphitriteRuin5.png",
+     "size": 64,
      "madeBy": "tools/world_sprites.py"
     }
    ],
@@ -3868,6 +5170,20 @@ window.CATALOG = {
      "madeBy": "tools/world_sprites.py"
     },
     {
+     "label": "Aries city block 1",
+     "name": "ariesHouse3",
+     "file": "prototype/sprites/ariesHouse3.png",
+     "size": 32,
+     "madeBy": "tools/world_sprites.py"
+    },
+    {
+     "label": "Aries city block 2",
+     "name": "ariesHouse3B",
+     "file": "prototype/sprites/ariesHouse3B.png",
+     "size": 32,
+     "madeBy": "tools/world_sprites.py"
+    },
+    {
      "label": "Ruined Aries home",
      "name": "ariesRuinHouse",
      "file": "prototype/sprites/ariesRuinHouse.png",
@@ -3906,6 +5222,20 @@ window.CATALOG = {
      "label": "Vulcan townhouse 2",
      "name": "vulcanHouse2B",
      "file": "prototype/sprites/vulcanHouse2B.png",
+     "size": 32,
+     "madeBy": "tools/world_sprites.py"
+    },
+    {
+     "label": "Vulcan city block 1",
+     "name": "vulcanHouse3",
+     "file": "prototype/sprites/vulcanHouse3.png",
+     "size": 32,
+     "madeBy": "tools/world_sprites.py"
+    },
+    {
+     "label": "Vulcan city block 2",
+     "name": "vulcanHouse3B",
+     "file": "prototype/sprites/vulcanHouse3B.png",
      "size": 32,
      "madeBy": "tools/world_sprites.py"
     },
@@ -3952,6 +5282,20 @@ window.CATALOG = {
      "madeBy": "tools/world_sprites.py"
     },
     {
+     "label": "Athena city block 1",
+     "name": "athenaHouse3",
+     "file": "prototype/sprites/athenaHouse3.png",
+     "size": 32,
+     "madeBy": "tools/world_sprites.py"
+    },
+    {
+     "label": "Athena city block 2",
+     "name": "athenaHouse3B",
+     "file": "prototype/sprites/athenaHouse3B.png",
+     "size": 32,
+     "madeBy": "tools/world_sprites.py"
+    },
+    {
      "label": "Ruined Athena home",
      "name": "athenaRuinHouse",
      "file": "prototype/sprites/athenaRuinHouse.png",
@@ -3990,6 +5334,20 @@ window.CATALOG = {
      "label": "Hermes townhouse 2",
      "name": "hermesHouse2B",
      "file": "prototype/sprites/hermesHouse2B.png",
+     "size": 32,
+     "madeBy": "tools/world_sprites.py"
+    },
+    {
+     "label": "Hermes city block 1",
+     "name": "hermesHouse3",
+     "file": "prototype/sprites/hermesHouse3.png",
+     "size": 32,
+     "madeBy": "tools/world_sprites.py"
+    },
+    {
+     "label": "Hermes city block 2",
+     "name": "hermesHouse3B",
+     "file": "prototype/sprites/hermesHouse3B.png",
      "size": 32,
      "madeBy": "tools/world_sprites.py"
     },
@@ -4036,6 +5394,20 @@ window.CATALOG = {
      "madeBy": "tools/world_sprites.py"
     },
     {
+     "label": "Hephaestus city block 1",
+     "name": "hephaestusHouse3",
+     "file": "prototype/sprites/hephaestusHouse3.png",
+     "size": 32,
+     "madeBy": "tools/world_sprites.py"
+    },
+    {
+     "label": "Hephaestus city block 2",
+     "name": "hephaestusHouse3B",
+     "file": "prototype/sprites/hephaestusHouse3B.png",
+     "size": 32,
+     "madeBy": "tools/world_sprites.py"
+    },
+    {
      "label": "Ruined Hephaestus home",
      "name": "hephaestusRuinHouse",
      "file": "prototype/sprites/hephaestusRuinHouse.png",
@@ -4078,6 +5450,20 @@ window.CATALOG = {
      "madeBy": "tools/world_sprites.py"
     },
     {
+     "label": "Triton city block 1",
+     "name": "tritonHouse3",
+     "file": "prototype/sprites/tritonHouse3.png",
+     "size": 32,
+     "madeBy": "tools/world_sprites.py"
+    },
+    {
+     "label": "Triton city block 2",
+     "name": "tritonHouse3B",
+     "file": "prototype/sprites/tritonHouse3B.png",
+     "size": 32,
+     "madeBy": "tools/world_sprites.py"
+    },
+    {
      "label": "Ruined Triton home",
      "name": "tritonRuinHouse",
      "file": "prototype/sprites/tritonRuinHouse.png",
@@ -4116,6 +5502,20 @@ window.CATALOG = {
      "label": "Amphitrite townhouse 2",
      "name": "amphitriteHouse2B",
      "file": "prototype/sprites/amphitriteHouse2B.png",
+     "size": 32,
+     "madeBy": "tools/world_sprites.py"
+    },
+    {
+     "label": "Amphitrite city block 1",
+     "name": "amphitriteHouse3",
+     "file": "prototype/sprites/amphitriteHouse3.png",
+     "size": 32,
+     "madeBy": "tools/world_sprites.py"
+    },
+    {
+     "label": "Amphitrite city block 2",
+     "name": "amphitriteHouse3B",
+     "file": "prototype/sprites/amphitriteHouse3B.png",
      "size": 32,
      "madeBy": "tools/world_sprites.py"
     },
@@ -4667,8 +6067,8 @@ window.CATALOG = {
   },
   {
    "key": "settlement",
-   "value": "{ reach: 12, perMW: 12.5, fuelSec: 120, shrink: 0.01, spacing: 10, shellFloor: 0.1, capitalLevel: 5, levels: [{ name: 'Village', hp: 60, base: 120, housing: 120, zone: 5, store: 1, hits: 1 }, { name: 'Township', hp: 80, base: 192, housing: 200, mw: 1, zone: 5, store: 1.5, hits: 1, cost: { base: { wood: 40, stone: 40 } } }, { name: 'Town', hp: 100, base: 305, housing: 330, mw: 2.9, zone: 6, store: 2, hits: 2, cost: { base: { wood: 60, stone: 60 } } }, { name: 'Borough', hp: 130, base: 475, housing: 550, mw: 7.9, zone: 7, store: 3, hits: 2, cost: { base: { wood: 90, stone: 90 } } }, { name: 'City', hp: 160, base: 710, housing: 920, mw: 20, zone: 8, store: 4, hits: 3, cost: { base: { wood: 120, stone: 135, iron: 25 } } }, { name: 'Grand City', hp: 200, base: 1025, housing: 1530, mw: 45, zone: 9, store: 6, hits: 3, cost: { base: { wood: 165, stone: 185, iron: 60 } } }, { name: 'Metropolis', hp: 240, base: 1425, housing: 2550, mw: 93, zone: 10, store: 8, hits: 4, cost: { base: { wood: 240, stone: 270, iron: 120 } } }, { name: 'Supercity', hp: 290, base: 1960, housing: 4250, mw: 176, zone: 11, store: 11, hits: 4, cost: { base: { wood: 350, stone: 395, iron: 200 } } }, { name: 'Megacity', hp: 340, base: 2700, housing: 7100, mw: 310, zone: 12, store: 16, hits: 5, cost: { base: { wood: 520, stone: 590, iron: 325 } } }, { name: 'Hypercity', hp: 390, base: 3750, housing: 11700, mw: 520, zone: 13, store: 20, hits: 5, cost: { base: { wood: 780, stone: 880, iron: 500 } } }, { name: 'Ultracity', hp: 440, base: 5700, housing: 19500, mw: 825, zone: 13, store: 26, hits: 6, cost: { base: { wood: 1170, stone: 1310, iron: 780 } } }, { name: 'Megalopolis', hp: 510, base: 9000, housing: 32500, mw: 1300, zone: 14, store: 32, hits: 6, cost: { base: { wood: 1750, stone: 1980, iron: 1200 } } }, { name: 'Titanopolis', hp: 600, base: 14400, housing: 54000, mw: 2000, zone: 15, store: 40, hits: 7, cost: { base: { wood: 2600, stone: 3000, iron: 1820 } } }, { name: 'Gigalopolis', hp: 700, base: 23500, housing: 90000, mw: 3100, zone: 16, store: 52, hits: 8, cost: { base: { wood: 3950, stone: 4500, iron: 2800 } } }, { name: 'Teralopolis', hp: 850, base: 38500, housing: 150000, mw: 4800, zone: 17, store: 72, hits: 9, cost: { base: { wood: 6000, stone: 6800, iron: 4200 } } }, { name: 'Ecumenopolis', hp: 1000, base: 63000, housing: 250000, mw: 7500, zone: 18, store: 90, hits: 10, cost: { base: { wood: 9450, stone: 10700, iron: 5500 } } }], awayLevels: [{ name: 'Village', like: 1, hp: 60, base: 120, housing: 120, zone: 5, store: 1, hits: 1 }, { name: 'Town', like: 3, hp: 100, base: 240, housing: 288, zone: 6, store: 2, hits: 2, cost: { base: { wood: 100, stone: 100 }, moon: { stone: 100, iron: 100 } } }, { name: 'City', like: 5, hp: 160, base: 480, housing: 960, zone: 8, store: 4, hits: 3, cost: { base: { stone: 300, iron: 80 } } }, { name: 'Metropolis', like: 7, hp: 240, base: 960, housing: 2400, zone: 10, store: 8, hits: 4, cost: { base: { stone: 450, iron: 150 } } }, { name: 'Megacity', like: 9, hp: 340, base: 1920, housing: 5760, zone: 12, store: 16, hits: 5, cost: { base: { stone: 850, iron: 350 } } }, { name: 'Megalopolis', like: 10.5, hp: 480, base: 3840, housing: 13440, zone: 14, store: 32, hits: 6, cost: { base: { stone: 1700, iron: 700 } } }, { name: 'Great city', like: 12.5, top: true, peak: 20000, hp: 800, base: 7680, housing: 40000, zone: 18, store: 64, hits: 7, perMW: 1.6541666666666666, cost: { base: { stone: 9000, iron: 4000, helium: 100 } } }] }",
-   "about": "Cities. Every person lives in a city: a country's people are the sum of its cities' people (each settlement keeps its own count, b.pop). A city's level sets how many it houses: `base` homes that need no power, and up to `housing` with power. The homes past `base` fill with power: all of them on `mw` MW (on the other worlds at `perMW` people per MW), the spare power shared out evenly between the country's cities. Small cities run mostly without power, the biggest hold a quarter of their people without it. Losing power never downgrades a city: the people past its base homes leave over a few minutes (`shrink`). Every upgrade, on every world, also needs the power to run the bigger city, spare in its country (levelPower in economy.js); only a new Village needs none. `fuelSec`: a plant's fuel in stock counts spread over this many seconds. Bigger cities use power better: 8 people a MW in a Township, rising smoothly to 25 in an Ecumenopolis. Press Upgrade on a city's card to raise its level. A new city must be at least `spacing` tiles from every other city. Each city protects the land in its `zone`: while it has people, enemies can't claim that land, and pushing into it fights the city's people one for one until none are left. Shells and missiles knock down a city's hit points, which shrinks its housing (down to at least `shellFloor` of it while it stands); at 0% it is destroyed, with everyone in it: see CFG.cityHp. `levels` are Earth's, `awayLevels` every other world's (levelsAt in economy.js picks). Earth's are one smooth curve: each holds about 66% more people than the one before and costs about 48% more goods, so goods per new home keep falling and the next upgrade is always the better deal than a second city, its power plants included. Change them together: `node tools/city-ladder/curve.js` checks them. Each city also stores goods: `store` x the per-city amounts in CFG.storage. `cost`: to upgrade to it, by world (see items.js). People above a country's housing die off slowly (`shrink` = share of the excess per second). `hp`: a city's hit points at that level when healthy. `hits`: how many missiles or mortar shells destroy it when healthy (weapons' perLevel). `capitalLevel`: a nation has a capital (a gold star on the map) only once one of its cities reaches this level on Earth (5: City), or one `like` it on another world."
+   "value": "{ reach: 12, perMW: 12.5, fuelSec: 120, shrink: 0.01, spacing: 10, shellFloor: 0.1, capitalLevel: 5, levels: [{ name: 'Village', hp: 60, base: 120, housing: 120, zone: 5, store: 1, hits: 1 }, { name: 'Township', hp: 80, base: 192, housing: 200, mw: 1, zone: 5, store: 1.5, hits: 1, cost: { base: { wood: 40, stone: 40 } } }, { name: 'Town', hp: 100, base: 305, housing: 330, mw: 2.9, zone: 6, store: 2, hits: 2, cost: { base: { wood: 60, stone: 60 } } }, { name: 'Borough', hp: 130, base: 475, housing: 550, mw: 7.9, zone: 7, store: 3, hits: 2, cost: { base: { wood: 90, stone: 90 } } }, { name: 'City', hp: 160, base: 710, housing: 920, mw: 20, zone: 8, store: 4, hits: 3, cost: { base: { wood: 120, stone: 135, iron: 25 } } }, { name: 'Grand City', hp: 200, base: 1025, housing: 1530, mw: 45, zone: 9, store: 6, hits: 3, cost: { base: { wood: 165, stone: 185, iron: 60 } } }, { name: 'Metropolis', hp: 240, base: 1425, housing: 2550, mw: 93, zone: 10, store: 8, hits: 4, cost: { base: { wood: 240, stone: 270, iron: 120 } } }, { name: 'Supercity', hp: 290, base: 1960, housing: 4250, mw: 176, zone: 11, store: 11, hits: 4, cost: { base: { wood: 350, stone: 395, iron: 200 } } }, { name: 'Megacity', hp: 340, base: 2700, housing: 7100, mw: 310, zone: 12, store: 16, hits: 5, cost: { base: { wood: 520, stone: 590, iron: 325 } } }, { name: 'Hypercity', hp: 390, base: 3750, housing: 11700, mw: 520, zone: 13, store: 20, hits: 5, cost: { base: { wood: 780, stone: 880, iron: 500 } } }, { name: 'Ultracity', hp: 440, base: 5700, housing: 19500, mw: 825, zone: 13, store: 26, hits: 6, cost: { base: { wood: 1170, stone: 1310, iron: 780 } } }, { name: 'Megalopolis', hp: 510, base: 9000, housing: 32500, mw: 1300, zone: 14, store: 32, hits: 6, cost: { base: { wood: 1750, stone: 1980, iron: 1200 } } }, { name: 'Titanopolis', hp: 600, base: 14400, housing: 54000, mw: 2000, zone: 15, store: 40, hits: 7, cost: { base: { wood: 2600, stone: 3000, iron: 1820 } } }, { name: 'Gigalopolis', hp: 700, base: 23500, housing: 90000, mw: 3100, zone: 16, store: 52, hits: 8, cost: { base: { wood: 3950, stone: 4500, iron: 2800 } } }, { name: 'Teralopolis', hp: 850, base: 38500, housing: 150000, mw: 4800, zone: 17, store: 72, hits: 9, cost: { base: { wood: 6000, stone: 6800, iron: 4200 } } }, { name: 'Ecumenopolis', hp: 1000, base: 63000, housing: 250000, mw: 7500, zone: 18, store: 90, hits: 10, cost: { base: { wood: 9450, stone: 10700, iron: 5500 } } }], awayLevels: [{ name: 'Village', like: 1, hp: 60, base: 120, housing: 120, zone: 5, store: 1, hits: 1 }, { name: 'Township', like: 2, hp: 80, base: 173, housing: 180, mw: 0.8, zone: 5, store: 1.5, hits: 1, cost: { base: { stone: 35, iron: 15 } } }, { name: 'Town', like: 3, hp: 100, base: 238, housing: 265, mw: 2.85, zone: 6, store: 2, hits: 2, cost: { base: { stone: 50, iron: 20 } } }, { name: 'Borough', like: 3.7, hp: 120, base: 312, housing: 385, mw: 7.1, zone: 7, store: 2.5, hits: 2, cost: { base: { stone: 70, iron: 25 } } }, { name: 'City', like: 4.4, hp: 140, base: 400, housing: 560, mw: 14.4, zone: 7, store: 3, hits: 2, cost: { base: { stone: 95, iron: 35 } } }, { name: 'Grand City', like: 5, hp: 160, base: 500, housing: 830, mw: 27.5, zone: 8, store: 4, hits: 3, cost: { base: { stone: 130, iron: 50 } } }, { name: 'Metropolis', like: 5.7, hp: 185, base: 645, housing: 1220, mw: 44.5, zone: 9, store: 5, hits: 3, cost: { base: { stone: 180, iron: 70 } } }, { name: 'Supercity', like: 6.4, hp: 210, base: 810, housing: 1800, mw: 70, zone: 9, store: 6.5, hits: 4, cost: { base: { stone: 245, iron: 100 } } }, { name: 'Megacity', like: 7, hp: 240, base: 1045, housing: 2650, mw: 106, zone: 10, store: 8, hits: 4, cost: { base: { stone: 340, iron: 140 } } }, { name: 'Hypercity', like: 8, hp: 290, base: 1430, housing: 3900, mw: 152, zone: 11, store: 11, hits: 4, cost: { base: { stone: 470, iron: 200 } } }, { name: 'Ultracity', like: 9, hp: 340, base: 1960, housing: 5750, mw: 218, zone: 12, store: 16, hits: 5, cost: { base: { stone: 645, iron: 285 } } }, { name: 'Megalopolis', like: 9.8, hp: 410, base: 2740, housing: 8500, mw: 308, zone: 13, store: 22, hits: 5, cost: { base: { stone: 890, iron: 400 } } }, { name: 'Titanopolis', like: 10.5, hp: 480, base: 3850, housing: 12500, mw: 430, zone: 14, store: 32, hits: 6, cost: { base: { stone: 1230, iron: 565 } } }, { name: 'Gigalopolis', like: 11.2, hp: 570, base: 5150, housing: 18500, mw: 620, zone: 15, store: 40, hits: 6, cost: { base: { stone: 1700, iron: 800 } } }, { name: 'Teralopolis', like: 11.9, hp: 680, base: 6500, housing: 27000, mw: 880, zone: 16, store: 50, hits: 7, cost: { base: { stone: 2350, iron: 1120 } } }, { name: 'Great city', like: 12.5, top: true, peak: 20000, hp: 800, base: 8000, housing: 40000, mw: 1280, zone: 18, store: 64, hits: 7, cost: { base: { stone: 3240, iron: 1580, helium: 100 } } }] }",
+   "about": "Cities. Every person lives in a city: a country's people are the sum of its cities' people (each settlement keeps its own count, b.pop). A city's level sets how many it houses: `base` homes that need no power, and up to `housing` with power. The homes past `base` fill with power: all of them on `mw` MW, the spare power shared out evenly between the country's cities. Small cities run mostly without power, the biggest hold a quarter of their people without it. Losing power never downgrades a city: the people past its base homes leave over a few minutes (`shrink`). Every upgrade, on every world, also needs the power to run the bigger city, spare in its country (levelPower in economy.js); only a new Village needs none. `fuelSec`: a plant's fuel in stock counts spread over this many seconds. Bigger cities use power better: 8 people a MW in a Township, rising smoothly to 25 in an Ecumenopolis. Press Upgrade on a city's card to raise its level. A new city must be at least `spacing` tiles from every other city. Each city protects the land in its `zone`: while it has people, enemies can't claim that land, and pushing into it fights the city's people one for one until none are left. Shells and missiles knock down a city's hit points, which shrinks its housing (down to at least `shellFloor` of it while it stands); at 0% it is destroyed, with everyone in it: see CFG.cityHp. `levels` are Earth's, `awayLevels` every other world's (levelsAt in economy.js picks), 16 of each. Earth's are one smooth curve: each holds about 66% more people than the one before and costs about 48% more goods, so goods per new home keep falling and the next upgrade is always the better deal than a second city, its power plants included. Change them together: `node tools/city-ladder/curve.js` checks both lists. Each city also stores goods: `store` x the per-city amounts in CFG.storage. `cost`: to upgrade to it, by world (see items.js). People above a country's housing die off slowly (`shrink` = share of the excess per second). `hp`: a city's hit points at that level when healthy. `hits`: how many missiles or mortar shells destroy it when healthy (weapons' perLevel). `capitalLevel`: a nation has a capital (a gold star on the map) only once one of its cities reaches this level on Earth (5: City), or one `like` it on another world."
   },
   {
    "key": "startResources",

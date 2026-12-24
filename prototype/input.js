@@ -108,7 +108,7 @@ function townUnder(x, y) {
     if (b.type !== 'settlement') continue;
     const [tx0, ty0] = tileCenter(b.i), lift = citySpriteLift(b, settlementLevel(b));
     const [sx, sy] = toScreen(tx0, ty0 - lift * 0.8);
-    let d = Math.hypot(sx - x, sy - y) - (lift ? z * 2.4 : 0);   // (a Moonopolis: anywhere on its domes)
+    let d = Math.hypot(sx - x, sy - y) - (lift ? z * 2.4 : 0);   // (a tall city: anywhere on it)
     if (d >= R && d < z * 10) { const k = boxReach(b, z, x, y); if (k <= 1) d = R * 0.99 * k; }
     if (d < bd) { bd = d; best = b; }
   }

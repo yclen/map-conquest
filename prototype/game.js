@@ -345,7 +345,7 @@ function saveGame() {
     for (const q of game.pushes) { const c = liveCountry(q.country); if (c) back[c.id].people += q.budget; }
     for (const e of game.expeditions) { if (e.done) continue; const c = liveCountry(e.from); if (c) { back[c.id].people += e.n; for (const r in e.kit) back[c.id][r] += e.kit[r]; } }
     const data = {
-      v: SAVE_V, ladder: CFG.settlement.levels.length, seed: SEED, savedAt: Date.now(), time: game.time, active: game.active, peakPop: game.peakPop,
+      v: SAVE_V, ladder: CFG.settlement.levels.length, awayLadder: CFG.settlement.awayLevels.length, seed: SEED, savedAt: Date.now(), time: game.time, active: game.active, peakPop: game.peakPop,
       sendPct: game.sendPct, unlocked: [...game.unlocked], bars: game.bars, useTick: game.useTick, seenTech: [...game.seenTech],
       countries: game.countries.map(c => ({ player: c.player, short: c.short, full: c.full, tier: c.tier, world: c.world, ask: c.ask, askCost: c.askCost, askPpl: c.askPpl || 0, used: c.used, orders: c.orders || null, alive: c.alive, mergedInto: c.mergedInto,
         people: c.people + back[c.id].people, res: { wood: c.res.wood + back[c.id].wood, stone: c.res.stone + back[c.id].stone, iron: c.res.iron + back[c.id].iron, uranium: (c.res.uranium || 0) + back[c.id].uranium, helium: (c.res.helium || 0) + back[c.id].helium } })),
@@ -374,8 +374,9 @@ function saveGame() {
   }
 }
 // Earth had 6 city levels before it had 16: an older save's cities (and ruins) become the level of the same name, once
-// (a save says which list its levels are from: `ladder`). Other worlds' levels are as they were.
-const OLD_LEVELS = [0, 1, 3, 5, 7, 9, 12];
+// (a save says which list its levels are from: `ladder`). The other worlds had 7: their cities become the level nearest in
+// people, which has the name they had, and a great city stays one (`awayLadder`).
+const OLD_LEVELS = [0, 1, 3, 5, 7, 9, 12], OLD_AWAY = [0, 1, 3, 6, 9, 11, 13, 16];
 // lay a save over the freshly generated (same seed, so same) world
 function loadGame(sv) {
   // refuse a save that doesn't fit this version of the game (map size, building types), before touching anything
@@ -416,7 +417,7 @@ function loadGame(sv) {
     const nb = game.buildings[game.buildings.length - 1];
     if (ready) nb.ready = ready;
     if (kept) for (const k of KEPT) if (kept[k] !== undefined) nb[k] = kept[k];
-    if (nb.up && !sv.ladder && worldOf(bi) === HOME) nb.up = OLD_LEVELS[nb.up] || nb.up;
+    if (nb.up) { if (worldOf(bi) !== HOME) { if (!sv.awayLadder) nb.up = OLD_AWAY[nb.up] || nb.up; } else if (!sv.ladder) nb.up = OLD_LEVELS[nb.up] || nb.up; }
   }
   game.flights = (sv.flights || []).map(([x, y, vx, vy, a, fuel, landed, everOrbit, n, throttle, pad, home, over, h, vh, gx, gy, gvx, gvy, left, crew, kit, sh, player, trip, hold, inf]) => {
     return { x, y, vx, vy, a, fuel, throttle: throttle ?? 1, engine: false, pad, home, over, h, vh, gx, gy, gvx, gvy, crew: crew || 0, kit: kit || { wood: 0, stone: 0, iron: 0 },
@@ -685,12 +686,12 @@ function start() {
   if (ARENA) {                                     // ?arena: the AI test world (prototype/arena.js)
     noSave = true;
     const sc = document.createElement('script');
-    sc.src = 'arena.js?v=521';
+    sc.src = 'arena.js?v=522';
     document.body.appendChild(sc);
   }
   if (params.has('bot')) {                         // ?bot: a simple AI plays your side (prototype/bot.js), for playtesting
     const sc = document.createElement('script');
-    sc.src = 'bot.js?v=521';
+    sc.src = 'bot.js?v=522';
     document.body.appendChild(sc);
   }
   if (params.has('smoke')) smokeTuner(+params.get('smoke'));   // ?smoke: a slider for the charcoal plants' smoke length

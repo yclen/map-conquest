@@ -39,7 +39,8 @@
  *   supplies  trip     seconds a shuttle takes to or from here (between two planets, the longer of the two; between worlds of
  *                      one planet, home's)
  *             never    goods nobody needs there, so shuttles don't bring them unless something asks for them
- *   cities    levels   what its cities are called as they grow (left out: the names in CFG.settlement: `levels` on Earth, else `awayLevels`)
+ *   cities    levels   what its cities are called as they grow, all but the great one ({}: its own name; left out: the names in
+ *                      CFG.settlement: `levels` on Earth, else `awayLevels`)
  *             names    the names its colonies take
  *             titles   their full names as they grow, one line for each size
  *   topCity   the name of its great city, the last level. Left out (it isn't copied): its cities stop one level below
@@ -58,7 +59,6 @@
  *                      colours of what is drawn instead: a house from far off (roof, wall, and the wall of a bigger one), and
  *                      the plate of a nuclear silo (and its edge)
  *             uraniumGlows   its uranium glows green, as at home
- *             topCity  how its great city is drawn: `tiles` wide, set `lift` tiles up, `lights` the picture its lit windows fit
  *   key       the key that locks the view onto it, if it has one
  */
 
@@ -111,7 +111,8 @@ const WORLDS = {
     power: { sun: 1 },
     supplies: { trip: 75, never: ['wood'] },
     cities: {
-      levels: ['Landing', 'Outpost', 'Base', 'Dome City', 'Arcology', 'Moon Metropolis'],
+      levels: ['Landing', 'Camp', 'Outpost', 'Habitat', 'Compound', 'Base', 'Main Base', 'Dome Town', 'Dome City', 'Grand Dome', 'Arcology',
+        'Grand Arcology', '{} Metropolis', '{} Supercity', '{} Megacity'],
       // real craters and seas there. A colony grows Camp Tycho -> Tycho Base -> Tycho Station -> Tycho City -> the Tycho Lunar Authority
       names: ['Copernicus', 'Tycho', 'Kepler', 'Clavius', 'Plato', 'Aristarchus', 'Grimaldi', 'Archimedes', 'Shackleton',
         'Eratosthenes', 'Tranquility', 'Serenity', 'Imbrium', 'Apollo', 'Hadley', 'Langrenus', 'Ptolemaeus', 'Gassendi', 'Petavius', 'Endymion'],
@@ -131,7 +132,6 @@ const WORLDS = {
       card: '#8f8b84',                                   // behind the pictures on its build bar: grey regolith
       text: '#dfe4ee', dot: '#c9ccd4', glow: [225, 230, 240], orbit: [200, 215, 255],
       houses: 'moon', roads: false, sleepers: '#77736c', dust: [150, 180], uraniumGlows: false,   // (no wood: sleepers of grey regolith concrete)
-      topCity: { tiles: 8.5, lift: 2.4, lights: 'moonSettle5' },
     },
   },
 
@@ -160,7 +160,6 @@ const WORLDS = {
     power: { sun: 0.45 },                                // half as far again from the sun
     supplies: { trip: 180 },
     cities: {
-      levels: ['Landing', 'Outpost', 'Base', 'Dome City', 'Arcology', 'Aries Metropolis'],
       names: ['Olympus', 'Tharsis', 'Elysium', 'Utopia', 'Hellas', 'Argyre', 'Arcadia', 'Amazonis', 'Chryse',
         'Isidis', 'Meridiani', 'Gale', 'Jezero', 'Gusev', 'Valles', 'Syrtis', 'Noctis', 'Pavonis', 'Arsia', 'Ascraeus', 'Cydonia', 'Daedalia', 'Nereidum'],
       titles: [['Camp {}'], ['{} Base'], ['{} Station', '{} Outpost'], ['{} City', 'the {} Domes'], ['the {} Red Authority', 'Greater {}']],
@@ -172,7 +171,7 @@ const WORLDS = {
       text: '#ffb595', dot: '#d0704a', glow: [232, 120, 80], orbit: [230, 130, 90],
       sleepers: '#8a6a58', dust: [170, 205], dustTint: [1, 0.66, 0.5],
       dusty: { house: ['#e0a088', '#a86850', '#b0705a'], plate: ['#a5684a', '#4a2a1e'] },
-      houses: 'aries', topCity: { tiles: 8.5, lift: 2.4, lights: 'ariesSettle5' },
+      houses: 'aries',
       ore: { iron: [[92, 34, 38], [70, 26, 34]] },       // dark red, to show up on rust
     },
   },
@@ -202,7 +201,6 @@ const WORLDS = {
     power: { sun: 4.9 },                                 // less than half as far from the sun
     supplies: { trip: 180 },
     cities: {
-      levels: ['Landing', 'Outpost', 'Base', 'Dome City', 'Arcology', 'Vulcan Metropolis'],
       names: ['Etna', 'Hekla', 'Stromboli', 'Krakatoa', 'Vesuvius', 'Katla', 'Erebus', 'Pele', 'Kilauea', 'Surtsey', 'Tambora',
         'Cinder', 'Ember', 'Obsidian', 'Basalt', 'Pumice', 'Forge', 'Anvil', 'Santorini', 'Izalco', 'Colima', 'Sangay', 'Merapi'],
       titles: [['Camp {}'], ['{} Base'], ['{} Station', '{} Outpost'], ['{} City', 'the {} Domes'], ['the {} Forge Authority', 'Greater {}']],
@@ -213,8 +211,8 @@ const WORLDS = {
       card: '#4a4058',                                   // purple basalt
       text: '#ffb08a', dot: '#d9653a', glow: [255, 110, 50], orbit: [255, 120, 80],
       sleepers: '#5a5068', dust: [70, 110], dustTint: [1, 0.9, 1.08],
-      dusty: { house: ['#a893ba', '#5f5270', '#6f6080'], plate: ['#72627f', '#2e2636'] },
-      houses: 'vulcan', topCity: { tiles: 8.5, lift: 2.4, lights: 'vulcanSettle5' },
+      dusty: { house: ['#d4766c', '#7c3431', '#94423e'], plate: ['#72627f', '#2e2636'] },   // (red cities, as red as their glass)
+      houses: 'vulcan',
       ore: { iron: [[176, 92, 62], [140, 66, 46]] },     // rusty, to show up on black glass
     },
   },
@@ -241,11 +239,11 @@ const WORLDS = {
     power: { sun: 0.1 },
     supplies: { trip: 300 },
     cities: {
-      levels: ['Landing', 'Outpost', 'Base', 'Dome City', 'Arcology', 'Athena Metropolis'],
       names: ['Pallas', 'Aegis', 'Parthenon', 'Acropolis', 'Nike', 'Attica', 'Metis', 'Promachos', 'Agora', 'Arachne', 'Ilion',
         'Minerva', 'Polias', 'Olive', 'Owl', 'Erechtheus', 'Cecrops', 'Triton Spring', 'Areopagus', 'Hymettus', 'Sounion'],
       titles: [['Camp {}'], ['{} Base'], ['{} Station', '{} Outpost'], ['{} City', 'the {} Domes'], ['the {} Ice Authority', 'Greater {}']],
     },
+    topCity: 'Athenopolis',
     flight: { cruise: 150 },                             // it pulls like the Moon
     look: {
       card: '#b9a98f',                                   // brown-stained ice
@@ -278,11 +276,11 @@ const WORLDS = {
     power: { sun: 0.1 },
     supplies: { trip: 300 },
     cities: {
-      levels: ['Landing', 'Outpost', 'Base', 'Dome City', 'Arcology', 'Hermes Metropolis'],
       names: ['Cyllene', 'Caduceus', 'Talaria', 'Petasos', 'Maia', 'Argus', 'Herald', 'Kerykeion', 'Autolycus', 'Pharae', 'Pheneos',
         'Mercury', 'Tanagra', 'Messenger', 'Waypost', 'Crossroads', 'Valhalla', 'Asgard', 'Lofn', 'Heimdall', 'Adlinda'],
       titles: [['Camp {}'], ['{} Base'], ['{} Station', '{} Outpost'], ['{} City', 'the {} Domes'], ['the {} Trade Authority', 'Greater {}']],
     },
+    topCity: 'Hermopolis',
     flight: { cruise: 150 },                             // it pulls like the Moon
     look: {
       card: '#5d564f',                                   // dark crust
@@ -315,11 +313,11 @@ const WORLDS = {
     power: { sun: 0.1 },
     supplies: { trip: 300 },
     cities: {
-      levels: ['Landing', 'Outpost', 'Base', 'Dome City', 'Arcology', 'Hephaestus Metropolis'],
       names: ['Lemnos', 'Talos', 'Aetna', 'Bellows', 'Hammer', 'Cyclops', 'Brontes', 'Steropes', 'Arges', 'Kabeiros', 'Pandora', 'Crucible',
         'Tongs', 'Moschylos', 'Kedalion', 'Furnace', 'Anvil Rock', 'Loki', 'Pele', 'Prometheus', 'Tvashtar'],
       titles: [['Camp {}'], ['{} Base'], ['{} Station', '{} Outpost'], ['{} City', 'the {} Domes'], ['the {} Mining Authority', 'Greater {}']],
     },
+    topCity: 'Hephaestopolis',
     flight: { cruise: 150 },                             // it pulls like the Moon
     look: {
       card: '#b99a48',                                   // sulfur
@@ -351,11 +349,11 @@ const WORLDS = {
     power: { sun: 0.04 },
     supplies: { trip: 420 },
     cities: {
-      levels: ['Landing', 'Outpost', 'Base', 'Dome City', 'Arcology', 'Triton Metropolis'],
       names: ['Conch', 'Trumpet', 'Tritonis', 'Trident', 'Ruach', 'Cipango', 'Monad', 'Bubembe', 'Tuonela', 'Leviathan', 'Kraken', 'Slidr',
         'Leipter', 'Abatos', 'Vodyanoy', 'Mazomba', 'Medamothi', 'Hili', 'Mahilani', 'Geyser Flats', 'Last Light'],
       titles: [['Camp {}'], ['{} Base'], ['{} Station', '{} Outpost'], ['{} City', 'the {} Domes'], ['the {} Ice Authority', 'Greater {}']],
     },
+    topCity: 'Tritonopolis',
     flight: { cruise: 210 },                             // it pulls like the Moon
     look: {
       card: '#b08f88',                                   // pink nitrogen ice
@@ -387,11 +385,11 @@ const WORLDS = {
     power: { sun: 0.04 },
     supplies: { trip: 420 },
     cities: {
-      levels: ['Landing', 'Outpost', 'Base', 'Dome City', 'Arcology', 'Amphitrite Metropolis'],
       names: ['Nereid', 'Halia', 'Thetis', 'Galatea', 'Doris', 'Naxos', 'Dolphin', 'Proteus', 'Naiad', 'Thalassa', 'Despina', 'Larissa',
         'Psamathe', 'Halimede', 'Laomedeia', 'Neso', 'Coral', 'Benthos', 'Thoosa', 'Rhode', 'Floe'],
       titles: [['Camp {}'], ['{} Base'], ['{} Station', '{} Outpost'], ['{} City', 'the {} Domes'], ['the {} Ice Authority', 'Greater {}']],
     },
+    topCity: 'Amphitritopolis',
     flight: { cruise: 210 },                             // it pulls like the Moon
     look: {
       card: '#86a9c2',                                   // blue-white ice

@@ -1,5 +1,5 @@
 // Checks the power rule in the real game, without pictures: `node --experimental-vm-modules --no-warnings tools/city-ladder/power-check.js`
-// Every upgrade is refused without the power, whatever is tried, the first one needs just a burner (on the Moon three panels); and a city that loses its power empties slowly.
+// Every upgrade is refused without the power, whatever is tried, the first one needs just a burner (on the Moon one panel); and a city that loses its power empties slowly.
 const { World } = require('../check/world.js');
 (async () => {
   const w = new World({ url: '?seed=5&ai=0&nolobby', seed: 5, allow: /:hover|getClientRects/ }); await w.start(); w.run('for (let k = 0; k < 20; k++) simTick(0.05)');
@@ -48,7 +48,7 @@ const { World } = require('../check/world.js');
   w.run('__game.moonColony(); var M = game.countries.filter(c => c.alive && c.player === ME && countryWorld(c) !== HOME).pop(), MV = game.buildings.find(b => b.type === "settlement" && countryAt(b.i) === M); M.res.stone = M.res.iron = 400;'); run(1);
   w.run('act({ t: "upgrade", i: MV.i })'); is('on the Moon too: no power, no upgrade', say('return lvOf(MV) === 1'), say('return powerLack(upgradeStep(1, MV.i).power)'));
   let panels = 0; while (panels < 9 && say('return !!upgradeStep(1, MV.i).power')) { w.run('V = MV; { const i = near("solar"); placeBuilding(i, "solar"); recomputeBuildings(); }'); panels++; run(0.2); }
-  w.run('act({ t: "upgrade", i: MV.i })'); is('a few solar panels carry its first upgrade, and they unlock before any rocket flies', panels === 3 && say('return lvOf(MV) === 2 && CFG.buildings.solar.unlock <= CFG.buildings.pad.unlock'), panels + ' panels');
+  w.run('act({ t: "upgrade", i: MV.i })'); is('one solar panel carries its first upgrade, and they unlock before any rocket flies', panels === 1 && say('return lvOf(MV) === 2 && CFG.buildings.solar.unlock <= CFG.buildings.pad.unlock'), panels + ' panels');
   if (w.problems.length) { bad++; console.log('WRONG problems:', [...new Set(w.problems)].slice(0, 4)); }
   console.log(bad ? bad + ' WRONG' : 'all as it should be'); process.exit(bad ? 1 : 0);
 })().catch(e => { console.error(String(e.stack).slice(0, 900)); process.exit(1); });

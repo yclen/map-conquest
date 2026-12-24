@@ -162,8 +162,8 @@ function landTotals(list, n, dx, dy) {
   }
 }
 // ---------- city levels ----------
-// level 1 = Village ... level 16 = Ecumenopolis on Earth (CFG.settlement.levels); every other world has a shorter list of its
-// own (awayLevels). The level is the name. `i`, here and below: a tile of the city's world (left out: Earth)
+// level 1 = Village ... level 16 = Ecumenopolis on Earth (CFG.settlement.levels); every other world has 16 of its own, up to
+// its great city (awayLevels). The level is the name. `i`, here and below: a tile of the city's world (left out: Earth)
 const levelsOn = w => w === HOME ? CFG.settlement.levels : CFG.settlement.awayLevels;
 const levelsAt = i => levelsOn(worldOf(i));
 // the top level a city on tile i can reach: the great city (`top`) only on a world whose sheet has a name for it
@@ -177,17 +177,15 @@ const settlementLevel = b => cityLevel(b) - 1;     // index into its world's lis
 const cityRank = b => levelDef(cityLevel(b), b.i).like ?? cityLevel(b);
 // 'a City', 'an Ultracity'
 const withA = name => `${/^[AEIOU]/.test(name) ? 'an' : 'a'} ${name}`;
-// what a level is called: each world can have names of its own (on the Moon: Landing, Outpost, Base ... Moonopolis)
-const levelNameOn = (lvl, w) => { const D = levelIn(levelsOn(w), lvl); return D.top && w.topCity || w.cities.levels && levelIn(w.cities.levels, lvl) || D.name; };
+// what a level is called: each world can have names of its own (on the Moon: Landing, Camp, Outpost ... Moonopolis; {}: the world's name)
+const levelNameOn = (lvl, w) => { const D = levelIn(levelsOn(w), lvl); return D.top && w.topCity || w.cities.levels && levelIn(w.cities.levels, lvl).replace('{}', w.name) || D.name; };
 const levelName = (lvl, i = -1) => levelNameOn(lvl, worldOf(i));
 const cityName = b => levelName(cityLevel(b), b.i);
 const unpoweredHousing = (lvl, i) => Math.min(levelDef(lvl, i).housing, levelDef(lvl, i).base);
 const poweredHousing = (lvl, i) => Math.max(0, levelDef(lvl, i).housing - levelDef(lvl, i).base);   // the power boost: only fills with power
-// people a MW powers at this level (a bigger city on Earth wastes less; the Moonopolis's life support takes far more), and the MW
-// its powered housing needs when full
-// (Earth's levels say their MW, `mw`; the other worlds' their people a MW, `perMW`)
-const levelPerMW = (lvl, i) => { const D = levelDef(lvl, i); return D.mw ? poweredHousing(lvl, i) / D.mw : D.perMW || CFG.settlement.perMW; };
-const levelMW = (lvl, i) => levelDef(lvl, i).mw ?? poweredHousing(lvl, i) / levelPerMW(lvl, i);
+// the MW a level's powered housing needs when full, and the people a MW powers there (a bigger city wastes less)
+const levelMW = (lvl, i) => levelDef(lvl, i).mw || 0;
+const levelPerMW = (lvl, i) => { const mw = levelMW(lvl, i); return mw ? poweredHousing(lvl, i) / mw : CFG.settlement.perMW; };
 // A country's power for its cities is counted in "Earth people" (MW x settlement.perMW, see capPow), so one share of it
 // lights every city alike; pw.capReal is the real people that powered housing holds. What its cities house on power:
 const powPeople = c => c && c.pw && c.pw.capPow > 0 ? clamp((c.powCap || 0) / c.pw.capPow, 0, 1) * c.pw.capReal : 0;
@@ -202,13 +200,13 @@ function upgradeStep(lvl, i = -1) {
            pow: poweredHousing(lvl + 1, i) - poweredHousing(lvl, i), mw: levelMW(lvl + 1, i) - levelMW(lvl, i), boostMW: levelMW(lvl + 1, i),
            cost: forWorld(b.cost, worldAt(i)), lock: levelLock(lvl + 1, i), power: levelPower(lvl + 1, i) };
 }
-// Power before size: a city goes up to level `lvl` only when its country can already run it, on every world. (The Moonopolis
-// has a rule of its own: a fusion plant, see levelLock.) null: it can (or needn't); else { mw: how much more it takes, fuel: the fuel it is short of instead }.
+// Power before size: a city goes up to level `lvl` only when its country can already run it, on every world. (A
+// great city needs a fusion plant too, see levelLock.) null: it can (or needn't); else { mw: how much more it takes, fuel: the fuel it is short of instead }.
 // Judged steadily: every machine and every city of the country is counted as if whole, full and running, whatever it draws at
 // this moment, so a dip, a damaged city or two cities eyeing the same power can't slip one through; and a power plant counts
 // for what its fuel can keep up for `fuelSec` seconds (what is coming in, and the stock spread over that time).
 function levelPower(lvl, i) {
-  if (i < 0 || !owner[i] || levelDef(lvl, i).peak) return null;
+  if (i < 0 || !owner[i]) return null;
   const c = countryAt(i);
   if (!c || !c.pw) return null;
   const S = steadyPower(c), mw = S.need + levelMW(lvl, i) - levelMW(lvl - 1, i) - S.can;
@@ -237,8 +235,8 @@ function levelLock(lvl, i) {
   if (!D.peak || i < 0 || !owner[i]) return null;
   // (its fusion plant must stand in the same country: power is shared within a country, and a colony on the Moon is a country of its own)
   const pid = owner[i] - 1, fus = game.buildings.some(b => b.type === 'fusion' && countryOf[b.i] === countryOf[i]);
-  if (!isCheater(pid) && peakOf(pid) < D.peak) return `A ${levelName(lvl, i)} unlocks once your empire has reached ${fmtNum(D.peak)} people`;
-  if (!isCheater(pid) && !fus) return `A ${levelName(lvl, i)} runs on a fusion plant's power: build a fusion plant in this colony first`;
+  if (!isCheater(pid) && peakOf(pid) < D.peak) return `${withA(levelName(lvl, i)).replace('a', 'A')} unlocks once your empire has reached ${fmtNum(D.peak)} people`;
+  if (!isCheater(pid) && !fus) return `${withA(levelName(lvl, i)).replace('a', 'A')} runs on a fusion plant's power: build a fusion plant in this colony first`;
   return null;
 }
 // how much of its powered housing a country can fill right now (0..1): its cities share the spare power evenly
@@ -482,7 +480,7 @@ function crowdingCity(i) {
 function upgradeCity(b) {
   const c = countryAt(b.i);
   if (!c || b.type !== 'settlement') return;
-  const lvl = cityLevel(b), step = upgradeStep(lvl, b.i), S = CFG.settlement;
+  const lvl = cityLevel(b), step = upgradeStep(lvl, b.i);
   if (!step) return toast(`${withA(levelName(lvl, b.i)).replace('a', 'A')} is as big as a city gets`);
   if (step.lock) return toast(step.lock);
   if (step.power) return toast(`A ${levelName(lvl + 1, b.i)} ${powerLack(step.power).replace('Needs', 'needs')} in ${c.short}`.replace(/^A (?=[AEIOU])/, 'An '));
@@ -499,12 +497,7 @@ function upgradeCity(b) {
     addSmoke(x, y + 0.3, 0, 0, false, { vx: Math.cos(a) * 0.9, vy: Math.sin(a) * 0.55, life: 0.9, size: 0.8, rise: 1.5 });
   }
   recomputeBuildings();
-  const mw = step.mw;
   floatText(x, y - 2, `Now ${withA(cityName(b))}: +${fmtNum(step.base)} homes${step.boost > 0 ? `, +${fmtNum(step.boost)} more with power` : ''}`, '#f2c14e');
-  if (mw > 0 && levelDef(lvl + 1, b.i).peak) {     // (a great city needs only its fusion plant: say what more power would add)
-    const spare = c.mw ? Math.max(0, c.mw.max - c.mw.need) : 0;
-    if (spare < mw * 0.99) toast(`${c.short}'s cities can hold more people with power: ${fmtNum(Math.ceil((c.pw.capPow - (c.powCap || 0)) / S.perMW))} MW more fills their power boost. Build ${powerIdea(c)} there`, { list: true });
-  }
 }
 // ---------- people live in cities ----------
 // Each settlement keeps its own people (b.pop). The country total, who.people, is still what most of the

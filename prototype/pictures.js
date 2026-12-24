@@ -318,14 +318,10 @@ const pictureLevel = b => (b.type === 'turret' && b.lvl) || 0;
 const turningSkin = (type, world) => pictureFor(type, world, 'turning', ANG) || type;
 // a settlement's centre at level l (0-based): a village to a capital, home or Moon look
 const settleSprite = (b, l) => pictureFor('settlement', worldAt(b.i), 'map', RAS, l);
-// a world's great city (level index 6, the Moonopolis) is drawn from a 64x64 sprite at the same pixel size as the others:
-// 8.5 tiles across, its centre lifted so its domes stand on the city's tile (look.topCity in the world's sheet). Other
-// levels: their 32x32 centre, bigger as they grow.
-const BIG_CITY = 6;
-const bigCity = (b, lvl) => (lvl >= BIG_CITY && worldOf(b.i).look.topCity) || null;
 // Earth's cities, one picture for each level (tools/city-ladder/sprites.py and tools/city_sprites.py), each taller and
 // wider than the one before: `tiles` across, the big ones lifted so their foot stays on their tile; their houses
-// (sprawlOf): `n` of them, out to `reach` tiles. Keyed by picture, so other worlds keep their own.
+// (sprawlOf): `n` of them, out to `reach` tiles. Then the cities of the worlds in space (tools/space_cities.py): the Moon's, and
+// every other world's as big as the Moon's.
 const GROWN_CITY = {
   settle1: { tiles: 2.5, n: 14, reach: 3.2 }, township: { tiles: 2.6, n: 18, reach: 3.7 }, settle2: { tiles: 2.85, n: 22, reach: 4.3 },
   borough: { tiles: 2.95, n: 27, reach: 4.8 }, city: { tiles: 3.6, n: 34, reach: 5.6 }, grandCity: { tiles: 4, n: 42, reach: 6.2 },
@@ -333,17 +329,25 @@ const GROWN_CITY = {
   hypercity: { tiles: 6.2, n: 82, reach: 8.8 }, ultracity: { tiles: 6.8, n: 92, reach: 9.3 }, cityMegalo: { tiles: 7.4, n: 102, reach: 9.8 },
   titanopolis: { tiles: 8, n: 114, reach: 10.4 }, gigalopolis: { tiles: 8.8, n: 126, reach: 11 }, teralopolis: { tiles: 9.7, n: 138, reach: 11.6 },
   ecumenopolis: { tiles: 10.6, n: 150, reach: 12.2 },
+  moonSettle1: { tiles: 2.5, n: 14, reach: 3.2 }, moonCity2: { tiles: 2.65, n: 17, reach: 3.7 }, moonSettle2: { tiles: 2.85, n: 21, reach: 4.2 },
+  moonCity4: { tiles: 3, n: 25, reach: 4.7 }, moonSettle3: { tiles: 3.2, n: 30, reach: 5.2 }, moonCity6: { tiles: 3.55, n: 36, reach: 5.7 },
+  moonSettle4: { tiles: 3.9, n: 42, reach: 6.2 }, moonCity8: { tiles: 4.3, n: 49, reach: 6.7 }, moonCity9: { tiles: 4.7, n: 56, reach: 7.1 },
+  moonCity10: { tiles: 5.15, n: 63, reach: 7.5 }, moonCity11: { tiles: 5.65, n: 70, reach: 7.9 }, moonCity12: { tiles: 6.15, n: 77, reach: 8.3 },
+  moonCity13: { tiles: 6.7, n: 84, reach: 8.7 }, moonCity14: { tiles: 7.25, n: 92, reach: 9.1 }, moonCity15: { tiles: 7.85, n: 100, reach: 9.6 },
+  moonSettle5: { tiles: 8.5, n: 110, reach: 10.2 },
 };
-const grownCity = (b, lvl) => !bigCity(b, lvl) && GROWN_CITY[settleSprite(b, lvl)] || null;
-const citySpriteSize = (b, lvl, z) => z * (bigCity(b, lvl)?.tiles || grownCity(b, lvl)?.tiles || 2.5 + lvl * 0.35);
-const citySpriteLift = (b, lvl) => { const g = grownCity(b, lvl); return bigCity(b, lvl)?.lift || (g?.tiles >= 4 ? g.tiles * 0.41 - 1 : 0); };
-// how big a city looks for its dot, icon and rings: Earth's 16 levels in steps half as big as another world's
-const cityBulk = (b, lvl = settlementLevel(b)) => worldOf(b.i) === HOME ? lvl / 2 : lvl;
-// a city's houses on Earth (d: 0 middle, 1 edge): townhouses from Borough up, office blocks inside them from Grand City
-// up, glass towers here and there in the middle from Megalopolis up; cottages at the edge. The middle grows with the city.
+for (const w in WORLDS) if (WORLDS[w].look.dusty) ITEMS.settlement.pictures[w].map.forEach((n, l) => { GROWN_CITY[n] = GROWN_CITY[ITEMS.settlement.pictures.moon.map[l]]; });
+const grownCity = (b, lvl) => GROWN_CITY[settleSprite(b, lvl)] || null;
+const citySpriteSize = (b, lvl, z) => z * (grownCity(b, lvl)?.tiles || 2.5 + lvl * 0.35);
+const citySpriteLift = (b, lvl) => { const g = grownCity(b, lvl); return g?.tiles >= 4 ? g.tiles * 0.41 - 1 : 0; };
+// how big a city looks for its dot, icon and rings
+const cityBulk = (b, lvl = settlementLevel(b)) => lvl / 2;
+// a city's houses (d: 0 middle, 1 edge): townhouses from Borough up, office blocks inside them from Grand City
+// up, glass towers here and there in the middle from Megalopolis up; cottages at the edge. The middle grows with the city. In space they are domes of dust, bigger ones, and glass
+// ones as soon as the city itself has a glass dome (no towers).
 const TOWER_CITY = 11, towersTo = lvl => lvl >= TOWER_CITY ? 0.3 + (lvl - TOWER_CITY) * 0.075 : 0;
-function grownHouse(lvl, d, x, y) {
-  if (d < towersTo(lvl) && hash2(x, y, 78) >= 0.5) return 'house4';
+function grownHouse(lvl, d, x, y, home) {
+  if (home && d < towersTo(lvl) && hash2(x, y, 78) >= 0.5) return 'house4';
   return lvl >= 5 && d < 0.36 + (lvl - 5) * 0.045 ? 'house3' : lvl >= 3 && d < Math.min(0.94, 0.42 + (lvl - 3) * 0.05) ? 'house2' : 'house';
 }
 // a city's ruins look like the city it was, broken: its roofs fallen in, its walls snapped, its colours burnt to ash, a
@@ -641,8 +645,8 @@ function drawDefence(b, z) {
 // until their turn, a moment later: see sprawlAhead.)
 const sprawlTurn = { at: -1e9, left: 0 };
 function sprawlOf(b) {
-  const lvl = settlementLevel(b), big = !!bigCity(b, lvl), g = grownCity(b, lvl);   // (a Moonopolis: a wider, denser ring of domes)
-  const n = Math.min(big ? 70 : g ? g.n : lvl >= 4 ? 36 : 26, Math.floor(settlementCap(b) / 8));
+  const lvl = settlementLevel(b), g = grownCity(b, lvl), home = worldOf(b.i) === HOME;
+  const n = Math.min(g ? g.n : 26, Math.floor(settlementCap(b) / 8));
   if (b._n === n && b._lvl === lvl && b._g === (g?.n || 0)) return b.sprawl;   // (_g: its picture's growth, once that picture has loaded)
   if (b.sprawl && b._lvl === lvl && b._g === (g?.n || 0)) {
     const now = performance.now();
@@ -662,21 +666,20 @@ function sprawlOf(b) {
     near.push({ x, y, reach });
     if (b._lvl !== lvl) o._n = -1;                 // (this one has just grown: they look at their edge again)
   }
-  for (let k = 0; k < (big ? 180 : g ? 1100 : 90) && out.length < n; k++) {
-    const a = hash2(b.i % 9973, k, 71) * Math.PI * 2, rad = 1.7 + hash2(b.i % 9973, k, 72) * (1.2 + Math.sqrt(k) * 0.55) * (big ? 1.3 : 1);
+  for (let k = 0; k < (g ? 1100 : 90) && out.length < n; k++) {
+    const a = hash2(b.i % 9973, k, 71) * Math.PI * 2, rad = 1.7 + hash2(b.i % 9973, k, 72) * (1.2 + Math.sqrt(k) * 0.55);
     if (g && rad > g.reach) continue;
     const x = Math.round(cx + Math.cos(a) * rad), y = Math.round(cy + Math.sin(a) * rad);
     if (!inb(x, y)) continue;
-    if (big && Math.abs(x - cx) <= 4 && y - cy >= -6 && y - cy <= 1) continue;   // under its own great domes
     if (S && Math.abs(x - cx) < S * 0.42 && y - cy >= -S * 0.75 && y <= cy) continue;   // behind its tall centre, hidden by it
     const t = idx(x, y), d = Math.hypot(x - cx, y - cy);
     if (used.has(t) || !isLand(t) || sideOf(t) !== side || building[t] || depositOf[t] >= 0) continue;
     if (near.some(o => { const e = Math.hypot(o.x - x, o.y - y); return e < 3.2 || (d >= 3.2 && e / o.reach < d / g.reach); })) continue;
     used.add(t);
     const v = hash2(x, y, 73);
-    let type = g && grownHouse(lvl, d / g.reach + (v - 0.5) * 0.12, x, y);
+    let type = g && grownHouse(lvl, d / g.reach + (v - 0.5) * 0.12, x, y, home);
     if (S && y > cy && y - cy < 3 && Math.abs(x - cx) < S * 0.45 && type !== 'house') type = 'house2';   // (low houses at its foot, so its front shows)
-    out.push({ x, y, type: g ? type : lvl >= 3 && rad < (big ? 6.5 : lvl >= 4 ? 4.6 : 3.2) ? 'house3' : lvl >= 2 && rad < (big ? 8.2 : 3.8) ? 'house2' : 'house', v });
+    out.push({ x, y, type: g ? type : lvl >= 3 && rad < 3.2 ? 'house3' : lvl >= 2 && rad < 3.8 ? 'house2' : 'house', v });
   }
   out.sort((p, q) => p.y - q.y);
   out.lvl = g ? lvl : 0;
@@ -691,7 +694,7 @@ function sprawlOf(b) {
 const OWN_HEX = '#2f7de1';
 // The looks each kind of house comes in (sprites/house*.png), and where a look's chimney is (sprite pixels,
 // 32x32) for its smoke. A house keeps its look: it's picked from its spot.
-// On the Moon the houses are dust-covered domes, glass domes from Metropolis up, with no chimneys (CHIMNEY has none of them)
+// On the Moon the houses are dust-covered domes, glass domes round the cities of glass, with no chimneys (CHIMNEY has none of them)
 const HOUSE_SETS = {
   home: { house: ['house', 'houseB', 'houseC', 'houseD'], house2: ['house2', 'house2B', 'house2C'], house3: ['house3', 'house3B', 'house3C'], house4: ['house4', 'house4B'] },
   moon: { house: ['moonHouse', 'moonHouseB', 'moonHouseC'], house2: ['moonHouse2', 'moonHouse2B'], house3: ['moonHouse3', 'moonHouse3B'] },
@@ -701,6 +704,7 @@ const lookOf = h => { const L = HOUSE_SETS[housesAt(h)][h.type]; return L[Math.m
 // The Moonopolis at work: lit windows in its towers (each on its own slow beat; short of power, only its share of
 // them light, and they stutter), a red beacon on top of the great dome and a glint of light sweeping over the glass.
 // Spots are in the sprite's own 64x64 pixels. Drawing only.
+const GREAT_CITY = 'Settle5';                      // (what every world's picture of it is called: moonSettle5, ariesSettle5 ...)
 const MOONOPOLIS_WIN = (() => { const o = [], g = (x0, y0, c, r, dx, dy) => { for (let j = 0; j < r; j++) for (let i = 0; i < c; i++) o.push([x0 + i * dx, y0 + j * dy]); };
   g(23, 42, 2, 5, 2, 3); g(29, 35, 3, 7, 2, 3); g(37, 40, 2, 5, 2, 3); g(42, 48, 2, 3, 1, 3); g(11, 53, 2, 2, 4, 3); g(47, 53, 2, 2, 4, 3); return o; })();
 function drawMoonopolisLights(b, wx, wy, S) {
@@ -733,8 +737,7 @@ function drawSettlementDetail(b, z) {
   for (const h of houses) if (h.y <= y) house(h);
   const S = citySpriteSize(b, lvl, z), lift = citySpriteLift(b, lvl);
   drawSprite(settleSprite(b, lvl), x + 0.5, y + 0.3 - lift, S);
-  const lit = bigCity(b, lvl)?.lights;
-  if (lit && RAS[lit]) drawMoonopolisLights(b, x + 0.5, y + 0.3 - lift, S);
+  if (settleSprite(b, lvl).endsWith(GREAT_CITY)) drawMoonopolisLights(b, x + 0.5, y + 0.3 - lift, S);
   for (const h of houses) if (h.y > y) house(h);
   // chimney smoke: a few soft puffs rising and drifting off, each house on its own beat
   const px = Math.max(1.5, size / 32 * 1.6);
@@ -1727,13 +1730,13 @@ const PIXEL = {
   moonHouse: ['#d8d4cb', '#86817a'], moonHouseB: ['#d8d4cb', '#86817a'], moonHouseC: ['#d8d4cb', '#86817a'],
   moonHouse2: ['#d8d4cb', '#9a958b'], moonHouse2B: ['#d8d4cb', '#86817a'], moonHouse3: ['#7fb0cb', '#44708c'], moonHouse3B: ['#7fb0cb', '#44708c'],
 };
-// The other worlds' are the Moon's in their own dust (`dusty` in world-sheets.js; its glass ones are the same everywhere)
+// The other worlds' are the Moon's in their own dust (`dusty` in world-sheets.js)
 for (const w in WORLDS) {
-  const { dusty } = WORLDS[w].look, n = k => `${w}House${k}`, all = { house: [n(''), n('B'), n('C')], house2: [n('2'), n('2B')] };
+  const { dusty } = WORLDS[w].look, n = k => `${w}House${k}`, all = { house: [n(''), n('B'), n('C')], house2: [n('2'), n('2B')], house3: [n('3'), n('3B')] };
   if (!dusty) continue;
-  for (const type in all) for (const k of all[type]) { SHAPES[k] = SHAPES[type]; PIXEL[k] = [dusty.house[0], dusty.house[k === n('2') ? 2 : 1]]; }
+  for (const type in all) for (const k of all[type]) { SHAPES[k] = SHAPES[type]; PIXEL[k] = [dusty.house[0], dusty.house[k === n('2') || type === 'house3' ? 2 : 1]]; }
   SHAPES[`${w}RuinHouse`] = SHAPES.ruin;
-  HOUSE_SETS[w] = { ...all, house3: HOUSE_SETS.moon.house3 };
+  HOUSE_SETS[w] = all;
   RUIN_HOUSES[w] = { house: `${w}RuinHouse`, house2: `${w}RuinHouse`, house3: `${w}RuinHouse` };
   SVG[`${w}Nuke`] = SVG.nuke.replace('#4f5a44', dusty.plate[0]).replace('#1d2318', dusty.plate[1]);
 }
