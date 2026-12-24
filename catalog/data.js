@@ -17,7 +17,7 @@ window.CATALOG = {
    "id": "settlement",
    "name": "Settlement",
    "group": "Cities",
-   "about": "A new village: 20 settlers move in and it houses 120. It stores goods, and while it has people, enemies cannot take the land within 5 tiles of it without fighting them. Click a city to upgrade it: there are 16 levels, on Earth from Village and Township up to Teralopolis and Ecumenopolis. Each level holds about two thirds more people than the one before, for less a home, so one great city beats many small ones. Every upgrade needs its power first: one wood burner carries a Village up to a Borough, a Metropolis takes 93 MW, a Megalopolis 1,300 and an Ecumenopolis of 250,000 people 7,500. Bigger cities also use power better: 8 people a MW in a Township, 25 in an Ecumenopolis, so when power is short, one bigger city is the best use of it. A city that loses its power keeps its level, but its people leave over a few minutes, down to about a quarter in the biggest. Cities need 10 tiles between them. On the Moon and every other world a city has 16 levels of its own, for stone and iron, no wood: from a Landing of 120 people under moon dust to the first glass dome, a Base of 830, a Moon Metropolis of 12,500 and the Moonopolis (an Ariopolis on Aries, a Vulcanopolis on Vulcan, and so on): 40,000 people under glass domes, once your empire has reached 20,000 people and the colony has a fusion plant.",
+   "about": "A home for your people. Upgrade it to fit more of them.",
    "facts": [
     [
      "Unlocks at",
@@ -1417,7 +1417,7 @@ window.CATALOG = {
    "id": "ruin",
    "name": "Ruins",
    "group": "Cities",
-   "about": "The ruins of a city shelled to nothing. Nobody lives here and it serves no one. On your own land, press Rebuild on its card: for a new settlement's price it comes back as a Village, and settlers move in. Whoever takes this land from you gets it back as a living city, with its share of its old owner's goods.",
+   "about": "What's left of a destroyed city. Rebuild it and people move back in.",
    "facts": [],
    "define": "ITEMS.ruin",
    "looks": [
@@ -2456,7 +2456,7 @@ window.CATALOG = {
    "id": "rig",
    "name": "Mining rig",
    "group": "Mining",
-   "about": "Build it straight on stone, iron or uranium, or click a miner's camp to upgrade it: 3x a camp's output with no workers, but runs on 4 MW. No power, no output. It mines rock, not trees.",
+   "about": "A digging machine for stone, iron or uranium. 3 times faster than a miner's camp, but it needs power.",
    "facts": [
     [
      "Unlocks at",
@@ -2580,7 +2580,7 @@ window.CATALOG = {
    "id": "cabin",
    "name": "Logger's cabin",
    "group": "Mining",
-   "about": "Build it in a forest: it cuts the trees within 4 tiles of it. Employs 5 of the country's people, who can't be sent anywhere. It can't go within 4 tiles of another cabin.",
+   "about": "Put it in a forest. It chops wood.",
    "facts": [
     [
      "Unlocks at",
@@ -2644,7 +2644,7 @@ window.CATALOG = {
    "id": "camp",
    "name": "Miner's camp",
    "group": "Mining",
-   "about": "Build it on stone, iron or uranium: it mines the rock within 4 tiles of it. Employs 5 of the country's people, who can't be sent anywhere. It can't go within 4 tiles of another camp.",
+   "about": "Put it on rocks. It digs up stone, iron or uranium.",
    "facts": [
     [
      "Unlocks at",
@@ -2708,7 +2708,7 @@ window.CATALOG = {
    "id": "drill",
    "name": "Ice drill",
    "group": "Mining",
-   "about": "Only on polar ice, or the ice of another world (the Moon, Aries, Athena, Triton and Amphitrite have it). Drills ice into icy rocket fuel: 0.5 fuel/s on full power, and it draws a hungry 100 MW. Its pipe lays itself onto the nearest pipe or launch pad within 30 tiles, so your drills join into one network to your pads; with no pad on its network, it waits.",
+   "about": "Put it on ice. It makes rocket fuel for a launch pad. Needs lots of power.",
    "facts": [
     [
      "Unlocks at",
@@ -2806,7 +2806,7 @@ window.CATALOG = {
    "id": "extractor",
    "name": "Helium-3 extractor",
    "group": "Mining",
-   "about": "Build it on a helium-3 deposit (on the Moon and other worlds, not at home): it bakes the helium-3 out of the glittering dust within 4 tiles in a red-hot kiln. Runs on 2,400 MW, a whole nuclear plant's worth. No power, no output. Its tanks hold 150 helium-3.",
+   "about": "Digs up helium-3 on the Moon and other worlds. Needs huge power.",
    "facts": [
     [
      "Unlocks at",
@@ -2903,7 +2903,7 @@ window.CATALOG = {
    "id": "burner",
    "name": "Wood burner",
    "group": "Power",
-   "about": "Burns wood for 8 MW of power, up to 0.25 wood/s. It only burns what your country needs.",
+   "about": "Burns wood to make a little power.",
    "facts": [
     [
      "Unlocks at",
@@ -2961,7 +2961,7 @@ window.CATALOG = {
    "id": "solar",
    "name": "Solar panel",
    "group": "Power",
-   "about": "1.5 MW, free, forever. Each panel takes a tile you can't use for anything else. Cover land with them.",
+   "about": "Makes a little power from the sun. Free forever.",
    "facts": [
     [
      "Unlocks at",
@@ -3062,7 +3062,7 @@ window.CATALOG = {
    "id": "charcoal",
    "name": "Charcoal power plant",
    "group": "Power",
-   "about": "A brick works that bakes wood into charcoal and burns it for 300 MW, enough for a Supercity (a Megacity takes 310), up to 6 wood/s, only as much as your country needs. A third less wood for its power than wood burners. It takes the tiles round it: nothing else can be built within 1 tile of it. Its smoke trails far downwind, and soot darkens the ground round it while it works.",
+   "about": "Burns lots of wood to make lots of power.",
    "facts": [
     [
      "Unlocks at",
@@ -3127,7 +3127,7 @@ window.CATALOG = {
    "id": "nuclear",
    "name": "Nuclear plant",
    "group": "Power",
-   "about": "Makes 2,400 MW from uranium, enough for a Titanopolis (an Ecumenopolis takes four plants), up to 0.05 uranium/s, only as much as your country needs. Must be on the coast: sea water cools it (on other worlds it goes anywhere: radiators shed the heat). Mine uranium with a miner's camp or rig on its glowing green deposits, and ships and trains bring it to the plant. Danger: if it is destroyed (a missile, a nuclear bomb, shelling, a warship's laser) it blows up like a nuclear bomb, and sets off any nuclear or fusion plant or nuclear silo in the blast. Demolishing it yourself is safe.",
+   "about": "Makes huge power from uranium. On Earth it goes on the coast. If an enemy destroys it, it blows up!",
    "facts": [
     [
      "Unlocks at",
@@ -3255,7 +3255,7 @@ window.CATALOG = {
    "id": "fusion",
    "name": "Fusion plant",
    "group": "Power",
-   "about": "Makes 24,000 MW from helium-3, ten nuclear plants' worth, up to 0.04 helium-3/s, only as much as your country needs. Goes anywhere. Takes 100 helium-3 to light it: mine it first with a helium-3 extractor on a nuclear plant's power. Helium-3 comes from the Moon and other worlds: shuttles bring it home.",
+   "about": "The strongest power plant. Runs on helium-3 from space.",
    "facts": [
     [
      "Unlocks at",
@@ -3375,7 +3375,7 @@ window.CATALOG = {
    "id": "station",
    "name": "Station",
    "group": "Transport",
-   "about": "Send trucks from its card. Where a truck settles, the colony gets its own station and rail back here: trains carry people and cargo along it.",
+   "about": "Sends trucks out to start new colonies. Trains then carry goods between them.",
    "facts": [
     [
      "Unlocks at",
@@ -3560,7 +3560,7 @@ window.CATALOG = {
    "id": "port",
    "name": "Port",
    "group": "Transport",
-   "about": "On the coast. Send boats from its card. Where a boat lands, the colony gets its own port and a shipping lane back here: ships carry people and cargo along it.",
+   "about": "Sends boats out to start new colonies. Ships then carry goods between them. Goes on the coast.",
    "facts": [
     [
      "Unlocks at",
@@ -3622,7 +3622,7 @@ window.CATALOG = {
    "id": "bridge",
    "name": "Bridge",
    "group": "Transport",
-   "about": "Click your own coast, then the land across the water. Costs stone for every tile of water it crosses, and each tile costs more than the last, so long bridges get expensive fast. Joins the land on both ends into one country; trucks drive over it and rail follows it. A bridge to free land claims the tile it lands on.",
+   "about": "A road over water. Long ones cost a lot more.",
    "facts": [
     [
      "Unlocks at",
@@ -3671,7 +3671,7 @@ window.CATALOG = {
    "id": "pad",
    "name": "Launch pad",
    "group": "Transport",
-   "about": "Has its own depot (100 stone, 150 iron; on another world 500 stone, 2,500 iron and 150 uranium, room for what the shuttles bring up). Builds a rocket at once, for 100 iron, whenever it has none and you have 120 iron (it keeps 20 back for you); else it waits for the iron. The pad holds the rocket's fuel: the ice drills on its pipe network pump it in, 0.5/s for each drill, so more drills fuel it faster (pads on one network share). Where there is no ice (Vulcan) it builds no rockets: it only takes in shuttles. Send a rocket from its card and pick a spot on Earth or another world: it flies and lands there by itself, with settlers and up to 1,000 stone and 1,000 iron for a new colony. A pad built within 8 tiles of one on a shuttle route, at either end, joins that route with one more shuttle.",
+   "about": "Builds rockets to the Moon and beyond. Needs ice drills for fuel.",
    "facts": [
     [
      "Unlocks at",
@@ -3753,7 +3753,7 @@ window.CATALOG = {
    "id": "mortar",
    "name": "Mortar",
    "group": "Weapons",
-   "about": "Fires by itself at the weapons and defenses of any player you are at war with, up to 22 tiles away, and at its cities when none are in range: each shell does the same damage as a missile, in a smaller blast. It destroys any weapon or building it hits, and a city falls to more shells the bigger it is: a Village to 1, a Metropolis to 4, an Ecumenopolis to 10. Shells cost 5 iron and reload in under 3 seconds. Holds fire when the country is down to 20 iron.",
+   "about": "A big gun. Shoots nearby enemy weapons and cities by itself. Uses iron.",
    "facts": [
     [
      "Unlocks at",
@@ -3893,7 +3893,7 @@ window.CATALOG = {
    "id": "turret",
    "name": "Gun turret",
    "group": "Weapons",
-   "about": "Guns down enemy soldiers pushing into your land near it, by itself: half of an attack every second, paying iron for every soldier, and while it fires the ground in its reach slows them to a crawl. Out of iron it falls silent and slows no one. Upgraded to a Heavy turret it reaches further and pays less iron per soldier; upgraded to a Fortress turret, no troops can take your land in its ring at all while you have iron. At every level it falls to 1 mortar shell or missile.",
+   "about": "Shoots enemy soldiers who come near. Uses iron.",
    "facts": [
     [
      "Unlocks at",
@@ -4102,7 +4102,7 @@ window.CATALOG = {
    "id": "wall",
    "name": "Wall",
    "group": "Weapons",
-   "about": "Drag a line across your own land. No other player's troops, trucks or bridges get through it, however many come, and mortars don't scratch it: only 5 missiles on one spot, or a nuclear bomb, open a gap. Damage doesn't mend. Your own troops, trucks, roads and rail go through. Troops walk round an open end, so run it from shore to shore. Rockets fly over it and boats can land behind it. It bends round your cities (outside the land they protect) and buildings, on the side nearest your line, and its ends snap to your other walls, the shore and the edge of the map. 10 stone for every tile, at most 150 tiles at a time.",
+   "about": "Keeps enemy soldiers out. Missiles can break it.",
    "facts": [
     [
      "Unlocks at",
@@ -4156,7 +4156,7 @@ window.CATALOG = {
    "id": "airdef",
    "name": "Air defense",
    "group": "Weapons",
-   "about": "Shoots down shells and missiles aimed at anything within 14 tiles of it. Each interception costs 4 iron, then it reloads for 2 seconds. Falls to 1 mortar shell or missile. Uses 2 MW; short on power, it reloads slower.",
+   "about": "Shoots down missiles and shells near it. Can't stop nukes.",
    "facts": [
     [
      "Unlocks at",
@@ -4277,7 +4277,7 @@ window.CATALOG = {
    "id": "silo",
    "name": "Missile silo",
    "group": "Weapons",
-   "about": "Press F, then click a target up to 110 tiles away. Each missile costs 10 wood and 60 iron and destroys every weapon and building within 3.4 tiles of where it lands (the circle you aim with); a big plant, if the circle touches any part of it. Cities there are damaged: each missile takes one of a city's hits, so a Village falls to 1 missile, a Town to 2, a City to 3 and so on, up to 10 for an Ecumenopolis, and it stops growing for a while. A destroyed city's share of its country's goods lies in its ruins for whoever takes the land. Uses 3 MW; short on power, it reloads slower.",
+   "about": "Fires missiles at a spot you pick.",
    "facts": [
     [
      "Unlocks at",
@@ -4415,7 +4415,7 @@ window.CATALOG = {
    "id": "nuke",
    "name": "Nuclear silo",
    "group": "Weapons",
-   "about": "Press K, then click a target up to 220 tiles away. Each nuclear bomb costs 200 iron and 20 uranium and wipes out everything within 16 tiles: every building, every city and everyone living there, yours too, and each city's share of its country's goods burns with it. Air defense can't stop it. If the silo itself is destroyed, it goes up in the same blast, so build it away from your cities. Reloads for 45 seconds. Uses 15 MW; short on power, it reloads slower.",
+   "about": "Fires nuclear bombs. They wipe out everything nearby, yours too! If this gets destroyed, it blows up.",
    "facts": [
     [
      "Unlocks at",
@@ -4529,7 +4529,7 @@ window.CATALOG = {
    "id": "dock",
    "name": "Star dock",
    "group": "Weapons",
-   "about": "The late-game goal. Goes on any world, Earth too, with nothing else built close by, and only once you have a fusion plant. Press Build a warship on its card: a fusion warship takes about a minute and a vast amount of iron, stone and uranium, paid a little at a time as it goes up (short of any of it, it goes on more slowly, using what comes in). As soon as it's built the dock fills the warship's tank with helium-3: the only place a warship can refuel. Send it somewhere: pick a world and a spot, and it flies there and lands by itself. Uses 4,000 MW. Its depot holds 6,000 iron, 3,000 stone, 300 uranium and 300 helium-3.",
+   "about": "Builds giant space warships. Needs a fusion plant first.",
    "facts": [
     [
      "Unlocks at",
@@ -4606,7 +4606,7 @@ window.CATALOG = {
    "id": "truck",
    "name": "Truck",
    "group": "Vehicles",
-   "about": "Press Transport, click where to go and pick the truck, or send it from a station. It finds its own way over land and bridges. It founds a colony there, takes enemy land, or joins your own. A colony gets its own station, with rail back along the road the truck took.",
+   "about": "Drives your people somewhere new to start a colony.",
    "facts": [
     [
      "Unlocks at",
@@ -4694,7 +4694,7 @@ window.CATALOG = {
    "id": "boat",
    "name": "Boat",
    "group": "Vehicles",
-   "about": "Press Transport, click a coast and pick the boat, or send it from a port. It finds its own way there. It founds a colony, takes enemy land, or joins your own. A colony gets its own port, with a shipping lane back along the way the boat sailed.",
+   "about": "Sails your people across the sea to start a colony.",
    "facts": [
     [
      "Unlocks at",

@@ -1255,17 +1255,6 @@ function shownWorld() {
 }
 // a weapon's price per shot fired from tile i (the Moon has its own for some: no wood up there)
 const shotCost = (Wp, i) => forWorld(Wp.cost, worldAt(i));
-// a building's description as this screen should read it: touch names for the weapon keys, and a weapon's Moon price
-// on the Moon (no wood up there)
-function descOf(type) {
-  const b = CFG.buildings[type];
-  let d = b.desc || '';
-  if (TOUCH) d = d.replace('Press F, then click', 'Tap Fire, then tap').replace('Press K, then click', 'Tap Nuke, then tap');
-  const Wp = b.weapon && CFG.weapons[b.weapon], list = c => Object.entries(c).map(([r, n]) => `${n} ${r}`).join(' and ');
-  const price = Wp && forWorld(Wp.cost, shownWorld());
-  if (price && price !== Wp.cost.base) d = d.replace(list(Wp.cost.base), `${list(price)} (its price on ${WORLD[shownWorld()].the})`);
-  return d;
-}
 // the MW a building of this type makes on world w (a solar panel's: by its sunlight)
 const genOn = (type, w) => { const mw = CFG.buildings[type].gen * (type === 'solar' ? w.power.sun : 1); return +mw.toFixed(mw < 0.5 ? 2 : 1); };
 const shownCost = type => forWorld(CFG.buildings[type].cost, shownWorld());

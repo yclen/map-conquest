@@ -45,7 +45,7 @@ function buildingCard(b) {
     } else if (c.res.wood < 1 && c.mw.need > c.mw.gen) { line('r', 'Out of wood: the kilns are out'); bad = true; }
     else line('d', 'Idle: nothing needs its power right now');
   } else if (b.type === 'solar') line('g', `Making ${genOn('solar', worldOf(b.i))} MW from the sun, for free`);
-  else if (def.desc) line('d', descOf(b.type).split('. ')[0] + '.');
+  else if (def.desc) line('d', def.desc.split(/(?<=[.!]) /)[0]);
   return [rows.join(''), bad];
 }
 // ?smoke (or ?smoke=30): a slider in the corner to try lengths of the charcoal plants' smoke live. Drawing only, this
@@ -1079,7 +1079,7 @@ function renderBuildMenu() {
       `<span data-r="${r}" data-n="${n}" class="${C && C.res[r] < n ? 'no' : ''}">${SVG[RES_ICON[r]]}${n}</span>`).join('');
     el.innerHTML = `<div class="tile">${cardIcon(type, w.key)}</div>
       <div class="bm-body"><div class="bm-name">${b.name}${isNewTech(type) ? ' <span class="tag-new">NEW</span>' : ''}${slot >= 0 ? ` <span class="bm-key" title="on your bar">${SLOT_KEYS[slot]}</span>` : ''}</div>
-      <div class="bm-desc">${descOf(type)}</div>
+      <div class="bm-desc">${b.desc}</div>
       <div class="bm-foot"><div class="cost">${cost}</div>
       <div class="bm-status">${off ? `Not on ${w.the} · ${off}` : open ? (type === 'settlement' ? `houses ${CFG.settlement.levels[0].housing} · ${b.people} settlers` : b.gen ? `+${genOn(type, w)} MW` : b.workers ? `${b.workers} workers` : 'Unlocked') : bmToGo(b)}</div></div></div>`;
     if (open) el.addEventListener('click', e => { if (touchPick(e)) toBar(type); else { pickToBar(type); setTool(type); } toggleBuildMenu(false); });
@@ -1107,7 +1107,7 @@ const ttSub = () => { const B = Object.keys(CFG.buildings).filter(t => t !== 'ru
 // city levels that unlock with the empire (each world's great city: the Moonopolis) show in the tree too, beside the buildings of their tier
 const techLevels = () => CFG.settlement.awayLevels.map((L, j) => ({ L, lvl: j + 1 })).filter(o => o.L.peak).flatMap(({ L, lvl }) => AWAY.filter(w => w.topCity).map(w => ({ key: `level:${w.key}`, lvl, unlock: L.peak, name: w.topCity, on: w.name,
   icon: SVG[pictureFor('settlement', w.key, 'map', SVG, lvl - 1)],
-  desc: `A city level, not a building: on ${w.the}, open ${withA(levelNameOn(lvl - 1, w))}'s card and upgrade it. It houses ${fmtNum(L.housing)} people under glass domes (${withA(levelNameOn(lvl - 1, w))}: ${fmtNum(levelIn(CFG.settlement.awayLevels, lvl - 1).housing)}), protects ${L.zone} tiles, stores ${+(L.store / levelIn(CFG.settlement.awayLevels, lvl - 1).store).toFixed(1)}× as much and takes ${L.hits} missiles to destroy. All its homes take ${fmtNum(L.mw)} MW. Needs a fusion plant in the same colony.`,
+  desc: `The biggest city on ${w.the}, under glass. Homes for ${fmtNum(L.housing)} people. Needs a fusion plant there.`,
   cost: forWorld(L.cost, w.key) })));
 function renderTechTree() {
   const peak = game.peakPop, B = CFG.buildings, LV = techLevels();
@@ -1156,7 +1156,7 @@ function renderTechTree() {
       d.className = 'tt-detail';
       const cost = Object.entries(shownCost(techSel)).map(([r, n]) => `<span>${SVG[RES_ICON[r]]}${n}</span>`).join('');
       d.innerHTML = `<div class="tt-dhead"><b>${b.name}</b><span class="tt-tab">${tabOf(techSel).name} tab</span></div>
-        <div>${descOf(techSel)}</div>
+        <div>${b.desc}</div>
         <div class="tt-dfoot"><div class="cost">${cost}</div>${isUnlocked(techSel, ME) ? '<button class="tt-go">Build it</button>' : ''}</div>`;
       const go = d.querySelector('.tt-go');
       if (go) go.addEventListener('click', () => { const t = techSel; toggleTechTree(false); if (isUnlocked(t, ME)) pickToBar(t); setTool(t); });

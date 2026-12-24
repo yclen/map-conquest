@@ -200,7 +200,7 @@ body:has(#dpad.show) #tip { display: none; }   /* touch: no tip while you steer 
 .bm-body { flex: 1; min-width: 0; }
 .bm-name { font-size: 14px; font-weight: 800; }
 .bm-key { display: inline-grid; place-items: center; width: 16px; height: 16px; margin-left: 4px; border-radius: 3px; background: #2a3348; font-size: 10px; color: var(--dim); vertical-align: 2px; }
-.bm-desc { font-size: 11.5px; color: var(--dim); margin: 3px 0 8px; line-height: 1.4; }
+.bm-desc { font-size: 13px; color: var(--dim); margin: 3px 0 8px; line-height: 1.4; }
 .bm-foot { display: flex; justify-content: space-between; align-items: center; }
 .bm-foot .cost { display: flex; gap: 8px; font-size: 11px; font-weight: 700; color: var(--dim); }
 .bm-foot .cost span { display: flex; align-items: center; gap: 2px; }
