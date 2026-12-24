@@ -1238,13 +1238,13 @@ function toast(msg, opt) {
   if (fight) fight.e = e;
   if (msgMute.has(e.cat)) return;                  // silenced: only in the list
   popWait.push({ e, fight, first: !!fight || !!opt.urgent, born: now });
-  stepPops();
+  stepPopBox();
 }
 // ---------- the box that comes out of the bubble: one at a time, attacks first ----------
 const POP = { stay: 8000, turn: 4500, old: 30000 };   // ms: out alone; out while others wait; one that waited this long stays in the list
 const popWait = [];
 let popNow = null;
-function stepPops() {
+function stepPopBox() {
   const now = performance.now();
   if (popNow) {
     const p = popNow, held = (p.fight && !p.fight.off && p.fight.end > game.time && p.fight.end < game.time + FIGHT.warn + 2) || (!TOUCH && p.el.matches(':hover'));   // (counting down, or you're pointing at it)
@@ -1455,7 +1455,7 @@ function alertsUI() {
       if (now - F.last > FIGHT.over) fights.delete(k);
     }
   }
-  stepPops();
+  stepPopBox();
 }
 // ---------- tips: a box above the people meter ----------
 // The first-game tips walk a new player through the opening, one step at a time: each waits until the one before it

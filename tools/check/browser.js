@@ -187,6 +187,7 @@
     get offsetTop() { return 0; } get offsetLeft() { return 0; }
     get offsetParent() { return this.isConnected && !this.hidden && this.style.display !== 'none' ? G.document.body : null; }
     getBoundingClientRect() { const w = this.offsetWidth, h = this.offsetHeight; return { x: 0, y: 0, left: 0, top: 0, right: w, bottom: h, width: w, height: h }; }
+    getClientRects() { return this.isConnected && !this.hidden && this.style.display !== 'none' ? [this.getBoundingClientRect()] : []; }   // (none for what isn't shown)
     focus() { G.document.activeElement = this; } blur() { if (G.document.activeElement === this) G.document.activeElement = G.document.body; }
     select() {} setPointerCapture() {} releasePointerCapture() {} scrollIntoView() {}
     animate(frames) { if (!frames || typeof frames !== 'object') throw new TypeError('animate: no keyframes'); return { cancel() {} }; }
@@ -239,6 +240,7 @@
       while (r) {
         if ((m = /^\*/.exec(r))) tests.push(() => true);
         else if ((m = /^:not\(([^()]*)\)/.exec(r))) { const n = compound(m[1].trim()); tests.push(e => !n(e)); }
+        else if ((m = /^:hover/.exec(r))) tests.push(() => false);   // (nobody's mouse rests on anything here)
         else if ((m = /^#([\w-]+)/.exec(r))) { const v = m[1]; tests.push(e => e.id === v); }
         else if ((m = /^\.([\w-]+)/.exec(r))) { const v = m[1]; tests.push(e => e.classList.contains(v)); }
         else if ((m = /^\[([\w-]+)(?:([*^$]?=)"?([^"\]]*)"?)?\]/.exec(r))) {

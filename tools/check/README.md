@@ -11,9 +11,9 @@ Needs only Node (made with version 26); nothing to install. It takes about a min
 | `long`, `longAgain` | 24 AI players for 10 minutes of game time, twice: once drawn on a computer, once in a hidden tab on a phone. No errors, no impossible numbers, and both come out the same |
 | `together`, `again` | The normal new world with 100 AI players. A friend on a phone joins partway from a copy of the world, through the game's own multiplayer code, and stays in step |
 | `settings` | A new world with the owner's settings (5 Expert AI players that build gun turrets): they start as asked, a friend who joins gets the settings, it stays in step, the AI players build turrets, and the settings are saved |
-| `tour` | Two players give every order there is: each building, upgrade, demolish, weapon, truck, boat, bridge, rocket, the Moon, the warship, truce and war. Each order is judged by what it did and what it cost. Its world is saved, loaded and played on. Then every card, menu and view is opened |
-| `aries` | Two players cruise to Aries, land, settle, build everything that goes there, grow its city to the top, send shuttles both ways and fly home. Saved and loaded halfway there and at the end |
-| `vulcan` | The same journey to Vulcan, and what is new there: no one can land, push or build on lava, a rocket that comes down on it is lost, no rocket fuel is made there, its shuttles run on fuel from the other end, and a rocket that kept enough can leave |
+| `tour` | Two players give every order there is: each building, upgrade, demolish, weapon, truck, boat, bridge, wall, rocket, the Moon, the warship, truce and war. Each order is judged by what it did and what it cost. Its world is saved, loaded and played on. Then every card, menu and view is opened |
+| `aries` | Two players send a rocket to Aries, which lands and settles by itself; they build everything that goes there, grow its city to the top, send shuttles both ways and a rocket home. Saved and loaded halfway there and at the end |
+| `vulcan` | The same journey to Vulcan, and what is new there: no one can land, push or build on lava, no rocket fuel is made there, its shuttles run on fuel from the other end, and a rocket from home can bring the colony more people |
 | `zeus` | The same journey to Athena, then a short hop to each of its sisters, Hermes and Hephaestus: everything that may be built there, a city to its last level, and a shuttle from Athena that brings back what they mine. Saved and loaded with colonies on all three |
 | `poseidon` | The same journey to Triton, the longest there is, then a hop to Amphitrite, with shuttles both ways between the two |
 | `saves` | The kept saves in `saves/`, made by older versions, still load and play on (the map had fewer rows in `save-v375.json`; `save-v380.json` has colonies on the Moon, Aries and Vulcan, `save-v381.json` on the three moons of Zeus as well). Those in `saves/refused/` are too old to open: the game must say so, offer a copy and a new map, and never erase them, and the home page must not offer them |
@@ -60,7 +60,7 @@ The check sets its own number of AI players, so changing the game's default does
 - What belongs to one screen alone: the build bar, what is selected, what that player has unlocked, the save's date. Nothing compares these.
 - Settings that no part uses (a number for something that never happens in these runs). The catalog part notices those it lists.
 - Most buttons and gestures. Orders go in where a button's click would send them.
-- A few shortcuts in `tour.js`, done alike on both screens: goods and fuel are filled up, rockets are placed over the Moon rather than flown there (and out in space for the cruise to Aries, which is then flown for real), and shots into space are set on course for what they hit.
+- A few shortcuts in `tour.js`, done alike on both screens: goods and fuel are filled up, most of the time trucks, boats and rockets spend on their way is skipped, a warship is placed over the Moon or in orbit rather than flown there, and shots into space are set on course for what they hit.
 
 ## The files
 
