@@ -1,7 +1,8 @@
 /*
  * AI players: computer players that run real countries by the same rules as you. They start as small as you do,
  * pay for everything with wood, stone and iron, and act only through the commands your taps send (applyCommand):
- * build, push, upgrade, launch a truck or boat and drive it, settle. Their goal is yours: grow fast enough to reach
+ * build, push, upgrade, launch a truck or boat and drive it, settle. (Only their border walls they lay themselves, tile by
+ * tile, for the same stone: botWalls.) Their goal is yours: grow fast enough to reach
  * iron, then turn iron into weapons.
  *
  * Each has a skill from 1 (a slow beginner) to 5 (quick and sharp): how often it decides, how hard it looks for the
@@ -30,6 +31,10 @@ const BOT = {
   cityLand: 2000,                     // tiles of its land per city it wants (more cities than that only when they pay)
   reach: 60,                          // how far past its border a push may aim
   names: ['Novice', 'Learner', 'Player', 'Veteran', 'Expert'],
+  // walls along its border (botWalls), by skill: the longest it builds at once (0: none), against how many of its neighbours
+  // `deep`: at most this far inside its border; `keep`: the stone it leaves for its cities; `look`: seconds between two looks
+  // for a wall to build; `again`: seconds before it looks at the same neighbour's border again
+  wall: { most: [0, 0, 0, 100, 150], foes: [0, 0, 0, 1, 100], deep: 12, keep: 1000, look: 20, again: 240 },
 };
 
 // a new AI player in this world, at a free start of its own. Returns its player id, or -1. AI players don't take
@@ -244,7 +249,7 @@ function botThink(B) {
       // (a spot well away from every collector already on this deposit: the harvest map only catches up with a new
       // one after it's built, so without this the next thinks piled cabins up side by side on the same trees)
       const near = botWorks(k), gap = (CFG.collectorReach * 1.75) ** 2;
-      const free = d.tiles.filter(t => !building[t] && !isHarvested(t) && countryAt(t) === C
+      const free = d.tiles.filter(t => !building[t] && !wallAt[t] && !isHarvested(t) && countryAt(t) === C
         && near.every(b => (t % W - b.i % W) ** 2 + (((t / W) | 0) - ((b.i / W) | 0)) ** 2 > gap));
       if (free.length < 3) continue;
       const mid = t => (t % W - d.cx) ** 2 + (((t / W) | 0) - d.cy) ** 2;
@@ -321,6 +326,8 @@ function botThink(B) {
       if (s < 0 && !goal && towns.length < 2 * (1 + Math.floor(C.tiles / BOT.cityLand)) && C.people >= C.cap * 0.85) s = botSettleSite(C, pid, Math.max(30, BOT.look[S] * 2), true);
       if (s >= 0) cmd({ t: 'build', i: s, type: 'settlement' });
     }
+    // (then, in peace, a wall along its border)
+    if (BOT.wall.most[S] && !foes.size) botWalls(B, C, mine, save);
     // 5) grow: a push toward the best free deposit in reach (iron first), or just outward
     // (at war, its people are kept for the fight unless its cities are nearly full)
     const full = foes.size && B.fight != null ? Math.max(0.8, BOT.pushAt[S]) : BOT.pushAt[S];
@@ -524,6 +531,97 @@ function botEdgeSpot(C, pid, type, look, face) {
   return botSpot(C, pid, type, look);
 }
 
+// ---------- walls ----------
+// A wall along its border, in peace only (so a gap broken in a war stays open until it ends): against its strongest neighbour
+// first, and for an Expert then the next, as long as there is stone to spare. An AI player that has warned it of a war comes
+// before all others. Only round its biggest country.
+function botWalls(B, C, mine, save) {
+  const Q = BOT.wall, S = B.skill - 1, price = CFG.wall.stone, keep = Q.keep + save;
+  if (game.time < (B.wallNext || 0) || !C.box || C.res.stone < keep + price || !isUnlocked('wall', B.pid) || mine.some(o => o.tiles > C.tiles)) return;
+  B.wallNext = game.time + Q.look;
+  const seen = B.walls || (B.walls = {});          // neighbour -> when it last saw to that border
+  const near = [...botNeighbours([C], B.pid).keys()].map(k => ({ k, s: strengthOf('p' + k) })).sort((a, b) => b.s - a.s || a.k - b.k);
+  const soon = game.bots.find(q => q.warn && q.warn.k === B.pid && near.some(o => o.k === q.pid) && (seen[q.pid] ?? -1e9) < q.warn.at);
+  const next = soon ? { k: soon.pid } : near.slice(0, Q.foes[S]).find(q => game.time - (seen[q.k] ?? -1e9) >= Q.again);
+  if (!next) return;
+  const tiles = borderWall(C, next.k, Q.most[S]);
+  if (tiles && tiles.length * price + keep > C.res.stone) return;   // (it waits for the stone)
+  seen[next.k] = game.time;
+  if (!tiles || !tiles.length) return;             // (too long, or shut already)
+  const cost = { stone: tiles.length * price };
+  C.res.stone -= cost.stone;
+  noteSpend(C, cost);
+  for (const i of tiles) wallPut(i);
+  aiNote(`${playerName(B.pid)} built a wall of ${tiles.length} tiles against ${playerName(next.k)}`, tileCenter(tiles[tiles.length >> 1]));
+}
+// The fewest tiles of country C's land that, with a wall on them, shut player k out of all that lies more than BOT.wall.deep
+// tiles inside the border: water shuts it out for nothing, and so do the walls that stand. It comes at C from its own land and
+// over free land near it. No wall stands in a city's zone (walls.js): a city right on the border is left outside, and the wall
+// runs behind it, for its people don't hold for long. [] : k is shut out already;
+// null: they don't touch, or it takes more than `most`.
+// (The most troops that could walk in side by side, one a tile, is also the fewest tiles that stop them all: so it sends
+// them in one after another until no more fit. The wall is where the ones that still try get stuck.)
+let wallMark = null, wallRound = 0;                // tile -> round * 64 + how deep (scratch, worth nothing between calls)
+function borderWall(C, k, most) {
+  const deep = BOT.wall.deep, pad = 16, w = countryWorld(C), step = DIRS4.map(([dx, dy]) => dx + dy * W);
+  const x0 = Math.max(1, C.box[0] - pad), y0 = Math.max(1, C.box[1] - pad), x1 = Math.min(W - 2, C.box[2] + pad), y1 = Math.min(((N / W) | 0) - 2, C.box[3] + pad);
+  const on = i => { const x = i % W, y = (i / W) | 0; return x >= x0 && x <= x1 && y >= y0 && y <= y1 && isLand(i) && worldOf(i) === w; };
+  if (!wallMark) wallMark = new Int32Array(N);
+  if (wallRound > 3e7) { wallMark.fill(0); wallRound = 0; }
+  const out = ++wallRound * 64, mine = ++wallRound * 64;   // (outside tiles, and its own)
+  // where k's troops can come from: the edge of its land, and free land up to `deep` tiles from it
+  const side = [];
+  for (let y = y0; y <= y1; y++) for (let i = y * W + x0, e = y * W + x1; i <= e; i++)
+    if (owner[i] === k + 1 && (owner[i - 1] !== k + 1 || owner[i + 1] !== k + 1 || owner[i - W] !== k + 1 || owner[i + W] !== k + 1) && on(i)) { wallMark[i] = out; side.push(i); }
+  for (let h = 0; h < side.length; h++) {
+    const d = wallMark[side[h]] - out;
+    if (d < deep) for (const e of step) { const j = side[h] + e; if (wallMark[j] < out && !owner[j] && on(j)) { wallMark[j] = out + d + 1; side.push(j); } }
+  }
+  // C's land from there inwards, a little deeper than the wall may stand (how deep is counted as if no wall stood yet)
+  const cities = botBuilt(C, 'settlement').map(b => [b.i % W, (b.i / W) | 0, (zoneOf(b) + 0.5) ** 2]), L = [], at = new Map(), held = [];   // (held: in a city's zone)
+  const open = j => wallMark[j] < mine && countryAt(j) === C && on(j), zone = j => cities.some(([x, y, r]) => (j % W - x) ** 2 + (((j / W) | 0) - y) ** 2 <= r);
+  const take = (j, d) => { wallMark[j] = mine + Math.min(d, 62); at.set(j, L.length); held.push(zone(j)); L.push(j); };
+  for (const i of side) for (const e of step) if (open(i + e)) take(i + e, 1);
+  if (!L.length) return side.length ? [] : null;
+  for (let h = 0; h < L.length; h++) { const d = wallMark[L[h]] - mine; if (d <= deep || held[h]) for (const e of step) if (open(L[h] + e)) take(L[h] + e, d + 1); }
+  // each tile is a door from its `in` (a) to its `out` (a + n), one man wide; shut where a wall stands; no wall can stand
+  // where a building does
+  const n = L.length, from = 2 * n, goal = from + 1, to = [], room = [], next = [], head = new Int32Array(2 * n + 2).fill(-1), MANY = 1e6;
+  const way = (a, b, c) => { to.push(b, a); room.push(c, 0); next.push(head[a], head[b]); head[a] = to.length - 2; head[b] = to.length - 1; };
+  const docks = game.buildings.filter(b => b.type === 'dock');
+  asPlayer(C.player, () => L.forEach((i, a) => {
+    const d = wallMark[i] - mine;
+    if (!wallAt[i]) way(a, a + n, held[a] || wallBlock(i, docks) ? MANY : 1);
+    if (d === 1) way(from, a, MANY);
+    if (d > deep && !held[a]) way(a + n, goal, MANY);
+    else for (const e of step) { const b = at.get(i + e); if (b !== undefined) way(a + n, b, MANY); }
+  }));
+  // round after round: how many steps in each place is, then men along the shortest ways until those are full
+  const far = new Int32Array(2 * n + 2), Q = new Int32Array(2 * n + 2), now = new Int32Array(2 * n + 2);
+  const reach = () => {
+    far.fill(-1); far[from] = 0; Q[0] = from;
+    for (let h = 0, m = 1; h < m; h++) for (let e = head[Q[h]]; e >= 0; e = next[e]) if (room[e] > 0 && far[to[e]] < 0) { far[to[e]] = far[Q[h]] + 1; Q[m++] = to[e]; }
+    return far[goal] >= 0;
+  };
+  for (let sent = 0; reach();) {
+    now.set(head);
+    for (let v = from, path = []; ;) {
+      if (v === goal) {
+        if (sent++ >= most) return null;
+        for (const e of path) { room[e]--; room[e ^ 1]++; }
+        v = from; path = [];
+      }
+      let e = now[v];
+      while (e >= 0 && !(room[e] > 0 && far[to[e]] === far[v] + 1)) e = next[e];
+      now[v] = e;
+      if (e >= 0) { path.push(e); v = to[e]; }
+      else if (v === from) break;
+      else { v = to[path.pop() ^ 1]; now[v] = next[now[v]]; }   // (a dead end: one step back)
+    }
+  }
+  return L.filter((i, a) => !wallAt[i] && far[a] >= 0 && far[a + n] < 0);
+}
+
 // ---------- war and peace ----------
 // How keen AI players are on war is the world's setting (game.botMood, the host's to change in the AI players card):
 //  peaceful: they never start a war, take any truce offered and ask for one when attacked; only their weapons fire back
@@ -534,7 +632,7 @@ function botEdgeSpot(C, pid, type, look, face) {
 // or they got nothing out of it for two minutes. While they're winning they mostly turn truces down.
 // Skill decides too: a Novice never pushes into anyone, a Learner only fights back, a Player and up may start a war,
 // and the more skilled look for one more often. A Player and up pushes in at the best spot of the border (botFront), and a
-// Veteran and up fires its missiles (botSiege).
+// Veteran and up fires its missiles (botSiege), and walls off its borders in peace (botWalls).
 // Before a war it warns its target (WAR.warnSec ahead), so you can offer a truce or get ready, and it leaves alone a
 // player who started less than WAR.newSec ago (a person: WAR.personSec, ten minutes), or one it made peace with less than WAR.peaceSec ago.
 // Its truce answers weigh its own losses in the war against how strong each side is (botWar, step 1).
@@ -588,7 +686,7 @@ function botWar(B, mine) {
     const k = +(a === me ? b : a).slice(1);
     if (!wars[k]) wars[k] = { since: game.time, t0: myLand, e0: botLandOf(k) };
   }
-  for (const k in wars) if (!game.pwar[tkey(me, 'p' + k)] || !sideAlive('p' + k)) { delete wars[k]; peace[k] = game.time; if (B.fight === +k) B.fight = null; }
+  for (const k in wars) if (!game.pwar[tkey(me, 'p' + k)] || !sideAlive('p' + k)) { delete wars[k]; peace[k] = game.time; if (B.walls) delete B.walls[k]; if (B.fight === +k) B.fight = null; }
   const foes = new Set(Object.keys(wars).map(Number));
   const score = k => { const w = wars[k]; return { lost: Math.max(0, w.t0 - myLand), took: Math.max(0, w.e0 - botLandOf(k)) }; };
   for (const k of foes) { const w = wars[k], took = score(k).took; if (took > (w.best || 0) + 5) { w.best = took; w.bestAt = game.time; } }
@@ -766,7 +864,10 @@ function botSiege(B, mine, foes) {
     for (const b of silos) { const e = tileDist(b.i, i % W, (i / W) | 0); if (e <= Wp.range && e < d && sameWorld(b.i, i)) { s = b; d = e; } }
     return s && { s, d };
   };
-  if (B.siege != null && !wallOf(B.siege)) B.siege = null;   // (that wall is down, or no foe's any more)
+  if (B.siege != null && !wallOf(B.siege)) {       // (that wall is down, or no foe's any more: its troops may try there again)
+    if (B.walled) delete B.walled[owner[B.siege] - 1];
+    B.siege = null;
+  }
   for (const b of game.buildings) {
     if (!foes.has(owner[b.i] - 1) || !(isMilitary(b) || b.type === 'settlement') || isPlant(b)) continue;
     const n = nearest(b.i);
