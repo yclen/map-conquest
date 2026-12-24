@@ -731,8 +731,9 @@ function botWar(B, mine) {
       if (!wars[k]) yes = !(B.warn && B.warn.k === k && mood === 'hard' && r < T.fear) && !(mood === 'hard' && r <= 1 / T.crush);
       else {
         const s = score(k), age = game.time - wars[k].since;
-        // (an Expert that started a war with an AI player sees it through: until it hurts, or brings nothing more)
-        if (ace && !person(k) && wars[k].ours) yes = hard(k) || idle(k);
+        // (an Expert that started a war sees it through, with a person too: until it hurts, or brings nothing more. While it only
+        // warns of one, a truce still stops it)
+        if (ace && wars[k].ours) yes = hard(k) || idle(k);
         else if (hard(k) || r >= T.fear || idle(k)) yes = true;
         // it's winning: easy, it settles once it has taken a good bite (or after 5 minutes); hard, after 10 minutes
         else if (r <= 1 / T.winRatio && s.took > s.lost + 3) yes = mood === 'easy' ? s.took >= 0.4 * wars[k].e0 || age > 300 : age > 600;
