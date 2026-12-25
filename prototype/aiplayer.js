@@ -762,14 +762,19 @@ const WAR = { warnSec: 60, newSec: 240, personSec: 600, peaceSec: 300, settleSec
   chance: 0.06, boxedRatio: 1,
   wallWait: 240,                                    // after a foe's wall turned its troops back, it leaves that foe alone this long
   idle: 120 };                                      // a war that took nothing new for this long isn't worth going on with
-// An Expert's war plan (botWar, botOpening, botPrize, botBarrage), what of it isn't in NUMS. It looks for a war at every think, and
+// An Expert's war plan (botWar, botWorth, botOpening, botRaid, botBarrage), what of it isn't in NUMS. It looks for a war at every think, and
 // weighs the army it can send against the people left in the other's cities:
 //  away: a neighbour with this share of its people out attacking someone else is open to attack; army: the smallest attack that counts
 //  warn: seconds of warning before it goes for an open AI player (a person always gets WAR.warnSec, and then it waits up to
 //  `wait` for their army to be away again);  send: the share of its free people it counts as its army, in %
-//  near: a big attack spreads wide and runs dry on open land, so first it drives a narrow way to the city, until its zone is this near
 //  silos: as many as it builds with iron to spare
-const ACE = { away: 0.3, army: 80, warn: 3, wait: 60, send: 80, near: 8, silos: 8 };
+const ACE = { away: 0.3, army: 80, warn: 3, wait: 60, send: 80, silos: 8 };
+// Its attack itself (botRaid). An army standing in full cities is worth nothing: people grow back fastest at half full, so whatever
+// it has above that goes out, at several cities at once, each with enough to take it in one go:
+//  stay: how full its cities stay;  spare: how many times the troops a city takes it sends;  least: the fewest it sends at anything
+//  full: this full it can't save up for a better attack, so it goes with what it has
+//  stall: a war that brought no city and no land for this many seconds has stalled, and it is ready to end it
+const RAID = { stay: 0.5, spare: 1.5, least: 60, full: 0.9, stall: 75 };
 const isAce = B => B.skill >= 5;
 // An Expert's decision to attack an AI neighbour is a chance, at every think, from a small neural net: MIND.in are the numbers it
 // looks at (each from -1 to 1, see mindSees), `direct` how much each counts by itself, `hidden` small groups of them it weighs
@@ -778,32 +783,32 @@ const isAce = B => B.skill >= 5;
 const MIND = { in: ['always', 'edge', 'size', 'open', 'busy', 'fronts', 'walled', 'boxed', 'needs', 'truce', 'neighbours', 'strongest', 'around', 'full'],
   direct: [-0.1, 0.8, 0.2, 0.7, 0.1, -0.5, -0.2, 0.2, 0.15, 0, 0, 0, 0, 0],
   hidden: [], out: [] };
-const NUMS = { fear: 0.8, peace: 300, idle: 120, send: 80, spare: 1.4, dare: 0.5, full: 0.45, free: 45, calm: 3, pushes: 3, wedge: 0.12,
+const NUMS = { fear: 0.8, peace: 300, free: 45, calm: 3, pushes: 3,
   // its tastes: how many mortars, silos and air defenses a big country of its has, how many more in a war, the iron it keeps from them;
   // how near the front it puts guns and air defenses (0: the middle of its land, 1: the border), and how often beside its best city instead;
-  // how long missiles wear a city down first; the people it wants before it saves up for the nuclear plant's sake, and before it sets out for space;
+  // the people it wants before it saves up for the nuclear plant's sake, and before it sets out for space;
   // land for each city, the average level of its cities before the next, how full before it raises a city or sends people out, the stone walls leave it
-  mortars: 4, silos: 4, flak: 4, warGuns: 2, thrift: 1, front: 0.55, flakFront: 0.55, guard: 0, flakGuard: 0, soften: 20, arm: 1, space: 1200,
+  mortars: 4, silos: 4, flak: 4, warGuns: 2, thrift: 1, front: 0.55, flakFront: 0.55, guard: 0, flakGuard: 0, arm: 1, space: 1200,
   cityLand: 2000, cityBig: 5, raise: 0.4, spread: 0.4, wallKeep: 1000,
   // its walls: against how many neighbours (0: none), only those with this share of its own strength, how often it looks again, the longest,
   // how deep in its land they may run, how far round over free land they reach, how many walls thick,
   // and how often it rings its best city instead, with how much room round that
   wallFoes: 8, wallFear: 0, wallAgain: 120, wallMost: 150, wallDeep: 12, wallRound: 40, wallThick: 1, ring: 0, ringGap: 3,
-  // seeing a war through (against AI players only): no peace with a foe weaker than this share of itself just because it is slow going; it keeps
-  // to a foe that weak when a second war starts; a second foe at least that strong it asks for peace; the seconds of warning it gives;
-  // a neighbour's offer of peace it takes only from one of that share of its own strength; how full before it settles free land, and raises cities, in a war
-  finish: 0, loyal: 0, drop: 0.5, warnAI: 60, pact: 0, warSettle: 0.4, raiseWar: 0.15,
+  // seeing a war through (against AI players only): it keeps to a foe weaker than this share of itself when a second war
+  // starts; a second foe at least that strong it asks for peace; the seconds of warning it gives; how full before it settles free land, and raises cities, in a war
+  loyal: 0, drop: 0.5, warnAI: 60, warSettle: 0.4, raiseWar: 0.15,
   // its growth: up to how many people it lets its cities fill to the next unlock before it settles on, the people it wants before it buys weapons
   // in peace and before it goes for uranium, how much of each it wants, how far it goes for a deposit, how full before a new town that isn't
   // called for, the burners for its rigs, and the wood and stone it leaves when it raises a city
   fillMax: 1600, armFrom: 100, seekU: 700, needWood: 1.2, needStone: 1.15, needIron: 0.7, lateIron: 1.4, reach: 60, extraTown: 0.85, burners: 16, purse: 20 };
 // What an Expert goes by instead: the numbers and the net a night of evolution ended on (thousands of games of 20 Experts, each with its own small
-// changes; what won more places by people and land was kept). The easier levels keep the numbers above.
+// changes; what won more places by people and land was kept). How it attacks (RAID) and what it goes for however big the other is (EDGE) were
+// worked out by hand after that, against one big player. The easier levels keep the numbers above.
 const LEARNED = {
-  nums: { fear: 0.201, peace: 0, idle: 10, send: 85.4, spare: 4, dare: 0.441, full: 0.344, free: 3, calm: 8.6, pushes: 7.58, wedge: 0.488,
-    mortars: 6.66, silos: 1.64, flak: 8.7, warGuns: 5.39, thrift: 0.405, front: 1, flakFront: 0.518, guard: 0, flakGuard: 0.67, soften: 0, arm: 1,
+  nums: { fear: 0.201, peace: 0, free: 3, calm: 8.6, pushes: 7.58,
+    mortars: 6.66, silos: 1.64, flak: 8.7, warGuns: 5.39, thrift: 0.405, front: 1, flakFront: 0.518, guard: 0, flakGuard: 0.67, arm: 1,
     space: 17516, cityLand: 220, cityBig: 1, raise: 0.168, spread: 0.348, wallKeep: 249, wallFoes: 12.4, wallFear: 0.181, wallAgain: 94.3,
-    wallMost: 338, wallDeep: 12.7, wallRound: 42.1, wallThick: 1, ring: 0.473, ringGap: 3.25, finish: 0.02, loyal: 0, drop: 1.16, warnAI: 3, pact: 0,
+    wallMost: 338, wallDeep: 12.7, wallRound: 42.1, wallThick: 1, ring: 0.473, ringGap: 3.25, loyal: 0, drop: 1.16, warnAI: 3,
     warSettle: 0.447, raiseWar: 0.174, fillMax: 1167, armFrom: 327, seekU: 796, needWood: 1.32, needStone: 1.44, needIron: 0.612, lateIron: 1.03,
     reach: 69.2, extraTown: 0.756, burners: 5.64, purse: 0 },
   direct: [-0.096, 0.841, 0.132, 0.93, 0.534, 0.133, -0.379, 0.661, 0.262, 0.676, -0.076, 0.119, -0.548, 0.001],
@@ -841,15 +846,18 @@ function botWar(B, mine) {
   const foes = new Set(Object.keys(wars).map(Number));
   const score = k => { const w = wars[k]; return { lost: Math.max(0, w.t0 - myLand), took: Math.max(0, w.e0 - botLandOf(k)) }; };
   for (const k of foes) { const w = wars[k], took = score(k).took; if (took > (w.best || 0) + 5) { w.best = took; w.bestAt = game.time; } }
-  const idle = k => game.time - Math.max(wars[k].since, wars[k].bestAt || 0) > (ace ? num(B, 'idle') : WAR.idle);
+  const idle = k => game.time - Math.max(wars[k].since, wars[k].bestAt || 0) > WAR.idle;
+  // (an Expert's war goes on as long as it brings something: land the foe loses, or a city it went for that is its own now. The foe's
+  // land alone doesn't say: a big one grows elsewhere faster than it loses here)
+  if (ace) for (const k of foes) { const w = wars[k], n = (w.aims || []).length; if (n && (w.aims = w.aims.filter(i => owner[i] !== pid + 1)).length < n) w.bestAt = game.time; }
+  const stalled = k => game.time - Math.max(wars[k].since, wars[k].bestAt || 0) > RAID.stall;
   const hard = k => score(k).lost >= Math.max(T.hardMin, 0.05 * wars[k].t0);
   const ratio = k => strengthOf('p' + k) / Math.max(1, strengthOf(me));   // (theirs over its own)
 
   const send = WAR.send[S];
   const strike = (k, not) => S >= 2 ? botFront(mine, k, send) : botStrike(mine, k, send, not);   // (where to push at foe k)
-  // (an Expert: slow going is no reason to stop while it is far the stronger, for five times as long)
-  const slow = k => idle(k) && !(ace && ratio(k) < num(B, 'finish') && game.time - Math.max(wars[k].since, wars[k].bestAt || 0) < 5 * num(B, 'idle'));
-  if (!foes.size) B.homes = null; else if (!B.homes) { B.homes = {}; for (const C of mine) B.homes[C.id] = C.cap; }
+  const slow = k => ace ? stalled(k) : idle(k);
+  const worth = k => botWorth(B, mine, k, strike(k), person(k));   // (what a war on k is worth to it, from 0 to 1)
   // 1) truce offers to it: its answer
   for (const o of game.offers.filter(q => q.to === pid)) {
     const k = o.from, r = ratio(k);
@@ -857,12 +865,12 @@ function botWar(B, mine) {
     if (wars[k]) {
       const s = score(k), age = game.time - wars[k].since;
       // (an Expert that started a war sees it through: until it hurts, or brings nothing more)
-      if (ace && wars[k].ours) yes = hard(k) || slow(k);
+      if (ace) yes = hard(k) || slow(k);
       else if (hard(k) || r >= T.fear || slow(k)) yes = true;
       // it's winning: it settles once it has taken a good bite, or after 5 minutes
       else if (r <= 1 / T.winRatio && s.took > s.lost + 3) yes = s.took >= 0.4 * wars[k].e0 || age > 300;
     } else if (ace && person(k) && B.warn && B.warn.k === k) yes = false;   // (its mind is made up, and it says so)
-    else if (ace && r < num(B, 'pact')) yes = false;
+    else if (ace) yes = worth(k) < EDGE.pact;   // (no peace with one it would rather attack, however big)
     if (yes && B.warn && B.warn.k === k) B.warn = null;
     botCmd(pid, { t: 'truceAns', from: k, yes });
   }
@@ -882,13 +890,14 @@ function botWar(B, mine) {
     if ((game.truceCool[me + '>p' + k] || 0) > game.time || game.offers.some(o => o.from === pid && o.to === k)) continue;
     const w = wars[k], ours = w.ours;
     if (ours && game.time - w.since < 60) continue;
-    if ((ours ? score(k).lost >= Math.max(30, 0.1 * w.t0) : hard(k) || ratio(k) >= T.winRatio) || slow(k) || (foes.size > 1 && k !== B.fight && ratio(k) >= (ace ? num(B, 'drop') : 0.5))) botCmd(pid, { t: 'truce', to: 'p' + k });
+    if ((ours ? score(k).lost >= Math.max(30, 0.1 * w.t0) : hard(k) || (ratio(k) >= T.winRatio && !ace)) || slow(k) || (foes.size > 1 && k !== B.fight && ratio(k) >= (ace ? num(B, 'drop') : 0.5))) botCmd(pid, { t: 'truce', to: 'p' + k });
   }
   // (an Expert makes peace with the AI neighbours as strong as itself before they come for it, and keeps it WAR.peaceSec at least)
   if (ace) for (const k of botNeighbours(mine, pid).keys()) {
     if (person(k)) continue;                       // (never a person)
     if (inTruce(me, 'p' + k)) { peace[k] = peace[k] ?? game.time; continue; }
     if (wars[k] || (B.warn && B.warn.k === k) || ratio(k) < num(B, 'fear') || (game.truceCool[me + '>p' + k] || 0) > game.time || game.offers.some(o => o.from === pid && o.to === k)) continue;
+    if (ace && worth(k) >= EDGE.pact) continue;
     delete peace[k];
     botCmd(pid, { t: 'truce', to: 'p' + k });
   }
@@ -927,21 +936,24 @@ function botWar(B, mine) {
         const sees = [1, share(myArmy * ACE.send / 100, O.home), share(myS, T), yes(O.open), Math.min(3, warsOf(k)) / 3, Math.min(3, foes.size) / 3, yes(q && q.walls && q.walls[pid] != null),
           yes(boxed), yes(rich(k)), yes(inTruce(me, 'p' + k)), near.size / (near.size + 4), share(most, myS), share(all, 3 * myS), mine[0].people / Math.max(1, mine[0].cap)];
         if (simRand() < mindChance(B, sees)) why = O.open ? 'open' : boxed ? 'boxed' : rich(k) ? 'gain' : 'weak';
+        // (the net goes by the size of the whole country: next to it, what there is to take where they meet, however big the other is.
+        // Working that out for every neighbour at every think would be slow: `look`)
+        else if (ace && simRand() < EDGE.look && simRand() < worth(k)) why = O.open ? 'open' : 'edge';
         else continue;
       }
       if (why) ;
       else if (boxed && r >= WAR.boxedRatio) why = 'boxed';
       else if (go && r >= WAR.weakRatio) why = 'weak';
       else if (go && r >= WAR.gainRatio && has(k)) why = 'gain';
-      const s = why === 'open' ? r + 1000 : r;      // (an opening first: it won't last)
+      const s = !why ? 0 : (why === 'open' ? 1000 : 0) + (ace ? worth(k) : r);      // (an opening first: it won't last)
       if (why && (!pick || s > pick.s) && strike(k, new Set([k]))) pick = { k, s, why, C };
     }
     if (pick) {
       const k = pick.k, at = [mine[0].lx, mine[0].ly];
       B.warn = { k, at: game.time, why: pick.why };
-      const why = pick.why === 'open' ? 'your army is away' : pick.why === 'boxed' ? 'it has no room left to grow' : pick.why === 'gain' ? 'it wants your deposits' : 'it thinks you are weak';
+      const why = pick.why === 'open' ? 'your army is away' : pick.why === 'boxed' ? 'it has no room left to grow' : pick.why === 'gain' ? 'it wants your deposits' : pick.why === 'edge' ? 'it sees cities it can take there' : 'it thinks you are weak';
       tell(k, `${playerName(pid)} ${inTruce(me, 'p' + k) ? 'is about to break your truce' : 'is massing troops on your border'}: ${why}. ${ace ? 'Get ready' : 'Offer it a truce, or get ready'} (war in ${WAR.warnSec} s).`, { alert: true, at });
-      aiNote(`${playerName(pid)} is massing troops on the border of ${playerName(k)} (${pick.why === 'open' ? 'its army is away' : pick.why === 'boxed' ? 'boxed in' : pick.why === 'gain' ? 'after its deposits' : 'a weaker neighbour'})`, at);
+      aiNote(`${playerName(pid)} is massing troops on the border of ${playerName(k)} (${pick.why === 'open' ? 'its army is away' : pick.why === 'boxed' ? 'boxed in' : pick.why === 'gain' ? 'after its deposits' : pick.why === 'edge' ? 'after the cities there' : 'a weaker neighbour'})`, at);
     }
   }
   // (an Expert under attack calls home the people it sent out to settle free land)
@@ -951,16 +963,51 @@ function botWar(B, mine) {
   // 5) push at a foe: the one it attacks, else the nearest; at its nearest city (a Learner and up)
   // (not one whose wall just turned its troops back: it waits a while before it tries there again)
   const fights = f => !behindWall(B, f) && S >= 1;
-  if (foes.size && [...foes].some(fights) && game.pushes.filter(p => !p.done && !(ace && p.calm) && liveCountry(p.country)?.player === pid).length < (ace ? Math.round(num(B, 'pushes')) : 1)) {
+  if (ace) { for (const k of [...foes].sort((a, b) => (b === B.fight) - (a === B.fight) || a - b)) if (fights(k)) botRaid(B, mine, k); }
+  else if (foes.size && [...foes].some(fights) && game.pushes.filter(p => !p.done && liveCountry(p.country)?.player === pid).length < 1) {
     let k = B.fight != null && foes.has(B.fight) && fights(B.fight) ? B.fight : null;
     if (k == null) { let bd = Infinity; for (const f of foes) if (fights(f)) for (const C of mine) for (const o of myCountries(f)) if (onOneWorld(o, C)) { const d = Math.hypot(o.lx - C.lx, o.ly - C.ly); if (d < bd) { bd = d; k = f; } } }
     const t = k != null && strike(k, foes);
-    if (ace) { if (t) botAssault(B, mine, k, t, send); }
-    else if (t && freePeople(t.C) >= 40 && t.C.people >= t.C.cap * 0.45) botCmd(pid, { t: 'push', x: t.x, y: t.y, pct: t.pct });
+    if (t && freePeople(t.C) >= 40 && t.C.people >= t.C.cap * 0.45) botCmd(pid, { t: 'push', x: t.x, y: t.y, pct: t.pct });
   }
   return foes;
 }
 // ---------- an Expert's war plan (ACE) ----------
+// What an Expert goes by to pick a war, next to the net (mindChance): not how big a neighbour is, but what it can take from it at the spot where they meet
+// (t: see botFront), a giant's weakly held edge as well as anyone's. All it can win and lose is weighed as shares from -1 to 1:
+//  look: the share of its thinks it looks at a neighbour;  reach: how far behind the border counts, in tiles
+//  base: how keen it is as such;  prize: the homes in the cities there it can take, against the people that costs (`dear`: a home is for
+//  good and people grow back within a minute, so a dead one counts for less than a home)
+//  gain: those homes, against the ones it has;  open, boxed: the other's army is away, no room left
+//  back: what the other can send back, its army split over all its wars, against what is left at home. A cost, never a no by itself
+//  fronts: each war it is in already;  home: its other neighbours, against what is left at home
+//  pact: worth this much, it neither offers nor takes peace
+const EDGE = { look: 0.25, reach: 40, base: 0.1, prize: 0.5, dear: 0.25, gain: 0.5, open: 0.3, boxed: 0.2, back: 0.3, fronts: 0.12, home: 0.15, pact: 0.15 };
+// (slow: the other gets a minute's warning, and by then its cities are full)
+function botWorth(B, mine, k, t, slow) {
+  if (!t) return 0;
+  const C = t.C, E = EDGE, full = slow ? Math.max(C.people, C.cap * RAID.full) : C.people, army = Math.min(full - C.pw.workers, full - C.cap * RAID.stay);   // (what botRaid sends)
+  if (army < RAID.least) return 0;
+  const L = [];
+  let spent = 0, sent = 0, homes = 0;
+  for (const b of game.buildings) {
+    if (owner[b.i] !== k + 1 || !sameWorld(b.i, t.i)) continue;
+    const d = tileDist(b.i, t.x, t.y);
+    if (d > E.reach) continue;
+    if (b.type === 'settlement') L.push({ i: b.i, h: levelDef(cityLevel(b), b.i).housing * hpShare(b) + 200, c: (b.pop || 0) * 1.1 + 30 + Math.max(0, d - zoneOf(b)) * pushBandOf(b.pop || 0) });
+    else if (isMilitary(b)) spent += CFG.truce.perArm * 0.5;   // (its guns there wear the army down on the way)
+  }
+  L.sort((a, b) => b.h * a.c - a.h * b.c || a.i - b.i);
+  sent = spent;
+  for (const q of L) if (sent + q.c * RAID.spare <= army) { sent += q.c * RAID.spare; spent += q.c; homes += q.h; }
+  if (!homes) return 0;                             // (nothing there it can take)
+  const wars = p => { let n = 0; for (const key in game.pwar) if (game.pwar[key] && key.split('|').includes('p' + p)) n++; return n; };
+  const O = botOpening(k, B.pid), cap = mine.reduce((a, c) => a + c.cap, 0), left = Math.max(1, mine.reduce((a, c) => a + c.people, 0) - Math.min(army, C.people));
+  let others = 0;
+  for (const q of botNeighbours(mine, B.pid).keys()) if (q !== k) others += strengthOf('p' + q);
+  return clamp(E.base + E.prize * share(homes, spent * E.dear) + E.gain * Math.min(1, homes / Math.max(1, cap)) + (O.open ? E.open : 0) + ((B.stuck || 0) >= WAR.boxedThinks ? E.boxed : 0)
+    - E.back * Math.max(0, share(O.home / (1 + wars(k)), left)) - E.fronts * wars(B.pid) - E.home * Math.max(0, share(others, left)), 0, 1);
+}
 // Player k as player pid sees it: `home`, the people left in its countries; `open`: much of its army is out attacking someone
 // else, or (an AI player) about to go: then `home` is what will be left
 function botOpening(k, pid) {
@@ -971,44 +1018,64 @@ function botOpening(k, pid) {
   if (B && B.warn && B.warn.k !== pid && B.skill > 2 && game.time >= B.warn.at + WAR.warnSec - ACE.warn - 2) { open = true; home *= 1 - WAR.send[B.skill - 1] / 100; }
   return { home, open };
 }
-// The city of player k to go for from country C with an army of n: the most homes for the troops it takes to get there and
-// beat the people in it. { b, d (tiles from the border to its zone), at (that spot of the border), cost } or null
 const pushBandOf = n => 4 + Math.sqrt(n) * 1.3;     // (how wide a push of n goes: stepPush)
-function botPrize(C, k, n) {
-  const L = [], r = Math.sqrt(C.tiles / Math.PI);
-  for (const o of myCountries(k)) if (onOneWorld(o, C)) for (const b of botBuilt(o, 'settlement')) {
-    const d = Math.max(0, tileDist(b.i, C.lx, C.ly) - r);
-    if (d <= WAR.reach * 1.5) L.push({ b, s: (levelDef(cityLevel(b), b.i).housing * hpShare(b) + 200) / ((b.pop || 0) + 20 * d + 100) });
-  }
-  L.sort((a, b) => b.s - a.s || a.b.i - b.b.i);
-  let best = null, top = -1;
-  for (const { b } of L.slice(0, 5)) {
-    const at = botFront([C], k, 0, b);
-    if (!at) return null;
-    const d = Math.max(0, tileDist(b.i, at.x, at.y) - zoneOf(b)), cost = (b.pop || 0) * 1.1 + 30 + d * pushBandOf(Math.max(60, n * 0.15));
-    const s = (levelDef(cityLevel(b), b.i).housing * hpShare(b) + 200) / (cost + 100) * (cost <= n ? 1 : 0.2);
-    if (s > top) { top = s; best = { b, d, at, cost }; }
-  }
-  return best;
-}
 const shotsAt = (i, pid) => game.missiles.filter(m => m.w === 'missile' && m.player === pid && Math.floor(m.x1) === i % W && Math.floor(m.y1) === ((i / W) | 0)).length;
-// The attack on foe k (t: where they touch, see botFront): at its best city, with as many as that takes and the rest at home. Its
-// missiles wear the city down first, unless the foe's army is away
-function botAssault(B, mine, k, t, pct) {
-  const C = t.C, free = freePeople(C), most = free * Math.max(pct, num(B, 'send')) / 100, now = botOpening(k, B.pid).open;
-  const P = botPrize(C, k, most), hot = P && underFire(P.b);   // (hot: its people don't grow back while it's under fire, so it goes on)
-  if (free < 40 || C.people < Math.min(C.cap, (B.homes || {})[C.id] || C.cap) * (now || hot ? 0.2 : num(B, 'full'))) return;
-  const send = (at, n) => botCmd(B.pid, { t: 'push', x: at.x, y: at.y, pct: clamp(Math.ceil(n / free * 100), 1, Math.max(1, Math.round(most / free * 100))) });
-  const out = game.pushes.filter(p => !p.done && p.foe === 'p' + k && liveCountry(p.country) === C);
-  if (!P) { if (!out.length) send(t, most); return; }
-  if (B.prize?.i !== P.b.i) B.prize = { i: P.b.i, at: game.time };
-  // the way there: a wedge at a time, each from where the last one got to
-  if (P.d > ACE.near) { if (!out.some(p => p.budget > p.start * 0.5)) send(P.at, Math.max(60, free * num(B, 'wedge'))); return; }
-  // the city: once its missiles have worn it down, and with enough to take it
-  const need = ((P.b.pop || 0) * 1.1 + 30 + P.d * pushBandOf(P.b.pop || 0)) * num(B, 'spare');
-  if (out.reduce((a, p) => a + p.budget, 0) >= need) return;
-  if (!now && game.time - B.prize.at < num(B, 'soften') && (shotsAt(P.b.i, B.pid) || (hitsToFall(P.b, 'missile', true) > 1 && botSilosFor(B, mine, P.b.i).some(b => (b.ready || 0) <= game.time + 3)))) return;
-  if (most >= need * num(B, 'dare')) send(P.at, need);
+// An Expert's attack on foe k (RAID): from each of its countries, at the cities of foe k that bring most for what they take, as many
+// at once as its army is enough for. What is over goes with them: it takes the land around
+function botRaid(B, mine, k) {
+  const w = B.wars[k], me = B.pid + 1, out = game.pushes.filter(p => !p.done && p.foe && liveCountry(p.country)?.player === B.pid);
+  let slots = Math.round(num(B, 'pushes')) - out.length;
+  const on = new Map();                            // (a city -> the troops on their way to it)
+  for (const p of out) { const i = idx(p.tx, p.ty); on.set(i, (on.get(i) || 0) + p.budget); }
+  for (const C of mine) {
+    const free = freePeople(C);
+    let army = Math.min(free, C.people - C.cap * RAID.stay);
+    if (slots <= 0 || army < RAID.least) continue;
+    const F = botTouch(C, k);
+    if (!F.length) continue;
+    const L = [];
+    for (const o of myCountries(k)) if (onOneWorld(o, C)) for (const b of botBuilt(o, 'settlement')) {
+      const x = b.i % W, y = (b.i / W) | 0;
+      let d = Infinity;
+      for (const i of F) { const e = (i % W - x) ** 2 + (((i / W) | 0) - y) ** 2; if (e < d) d = e; }
+      d = Math.max(0, Math.sqrt(d) - zoneOf(b));
+      if (d > WAR.reach) continue;
+      const need = Math.max(RAID.least, ((b.pop || 0) * 1.1 + 30 + d * pushBandOf(b.pop || 0)) * RAID.spare);
+      L.push({ b, need, s: (levelDef(cityLevel(b), b.i).housing * hpShare(b) + 200) / (need + 100) });
+    }
+    L.sort((a, b) => b.s - a.s || a.b.i - b.b.i);
+    const go = [];
+    for (const q of L) {
+      if (go.length >= slots || army < RAID.least) break;
+      if ((on.get(q.b.i) || 0) >= q.need * 0.5) continue;
+      if (q.need > army && (go.length || C.people < C.cap * RAID.full)) continue;
+      q.n = Math.min(army, q.need); army -= q.n; go.push(q);
+    }
+    if (!go.length) continue;
+    B.prize = { i: go[0].b.i, at: game.time };     // (its missiles go for that one first: botBarrage)
+    for (const q of go) {
+      const n = q.n + Math.max(0, army) / go.length, x = q.b.i % W, y = (q.b.i / W) | 0, have = freePeople(C);
+      botCmd(B.pid, { t: 'push', x, y, pct: clamp(Math.ceil(n / Math.max(1, have) * 100), 1, 100) });
+      slots--;
+      if (w) { (w.aims || (w.aims = [])).push(q.b.i); if (w.aims.length > 24) w.aims.shift(); }
+    }
+  }
+}
+// where country C touches foe k's land with no wall between: the foe's tiles there, one for every patch of 8 x 8
+function botTouch(C, k) {
+  const at = new Map();
+  if (!C.box) return [];
+  const [x0, y0, x1, y1] = C.box;
+  for (let by = y0 >> 5; by <= y1 >> 5; by++) for (let bx = x0 >> 5; bx <= x1 >> 5; bx++) {
+    const border = pfront.blk.get(by * BLK_W + bx);
+    if (border) for (const i of border) if (countryAt(i) === C) for (const [dx, dy] of DIRS4) {
+      const x = i % W + dx, y = ((i / W) | 0) + dy, j = idx(x, y);
+      if (!inb(x, y) || owner[j] !== k + 1 || wallAt[j]) continue;
+      const c = (y >> 3) * W + (x >> 3), was = at.get(c);
+      if (was == null || j < was) at.set(c, j);    // (the lowest tile of a patch: the sets hold them in any order)
+    }
+  }
+  return [...at.values()];                         // (only the nearest of them counts, so their order doesn't matter)
 }
 const botSilosFor = (B, mine, i) => mine.flatMap(C => botBuilt(C, 'silo')).filter(b => sameWorld(b.i, i) && tileDist(b.i, i % W, (i / W) | 0) <= CFG.weapons.missile.range && stockedSilo(b));
 // Its missiles at the foe's cities, all it has ready: air defense round the city first, then the city itself, down to its last hit
