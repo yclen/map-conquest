@@ -630,14 +630,14 @@ let lobbyUp = false, lobbyFailed = false;
 setInterval(renderGames, 2000);
 
 // ====================================================================== the owner's recording link
-// Opening this page with #rec=KEY switches the game's recorder on for this device (prototype/recorder.js); #rec=off, off.
+// Opening this page with #rec=KEY gives this device the recorder's REC mark (prototype/recorder.js, which records everyone); #rec=off, never record this device.
 (() => {
   const m = /^#rec=([\w-]+)$/.exec(location.hash);
   if (!m) return;
   history.replaceState(null, '', location.pathname + location.search);   // (the key doesn't stay in the address)
   let text = 'This browser blocks saving, so recording can\'t be switched on.';
   try {
-    if (m[1] === 'off') { localStorage.removeItem('mc-rec'); localStorage.removeItem('mc-rec-wait'); text = 'Recording is off.'; }
+    if (m[1] === 'off') { localStorage.setItem('mc-rec', 'off'); localStorage.removeItem('mc-rec-wait'); text = 'Your moves are not recorded on this device.'; }
     else { localStorage.setItem('mc-rec', m[1]); text = '● Recording is on for this device. Start a game and play.'; }
   } catch (e) { /* storage blocked */ }
   const p = document.createElement('p');

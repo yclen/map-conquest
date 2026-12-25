@@ -1,8 +1,9 @@
 'use strict';
 /*
  * The recorder: writes down every order the player gives and what was going on when they gave it, so the AI players can
- * learn from how people play. It is off for everyone, and only runs on a device that opened the owner's private
- * recording link (home/home.js keeps its key under mc-rec). It goes to the game log's /rec. (Loaded last.)
+ * learn from how people play. It runs for everyone on the real site; the home page and the join box say so. A device that
+ * opened the home page with #rec=off isn't recorded. One that opened the owner's private recording link (home/home.js
+ * keeps its key under mc-rec) also gets the REC mark. It goes to the game log's /rec. (Loaded last.)
  *
  * It only reads the game: it never changes the world or draws a random number, and nothing that goes wrong in it
  * reaches the game. A recording is a list of events, each with g (the game's clock) and w (real seconds since the page opened):
@@ -12,23 +13,24 @@
  *   look    a card they opened: what they were interested in
  *   pick    what they picked to build, or put away
  *   state   every 15 s, the situation; every 2 minutes also where all their buildings are
+ *   world   every minute, everyone in the world: how much land and how many people
  *   why     what they wrote themselves, by tapping the REC mark
  *   away / back   the page was left, or come back to
  */
 (() => {
   const LOG = 'https://map-conquest-gamelog.neuorescence.workers.dev/rec', SITE = 'yclen.github.io';
-  const STATE = 15, MAP = 120, SEND = 40, PART = 45000, KEEP = 300000;   // seconds between states, full lists and sendings; letters in one sending; letters kept for later
+  const STATE = 15, WORLD = 60, MAP = 120, SEND = 40, PART = 45000, KEEP = 300000;   // seconds between states, world lists, full lists and sendings; letters in one sending; letters kept for later
   const q = new URLSearchParams(location.search);
   let key = '';
   try { key = localStorage.getItem('mc-rec') || ''; } catch (e) { /* storage blocked */ }
-  if (!key || location.hostname !== SITE || navigator.webdriver || q.has('arena') || q.has('bot')) return;
+  if (key === 'off' || location.hostname !== SITE || navigator.webdriver || q.has('arena') || q.has('bot')) return;
 
   const random = n => Array.from(crypto.getRandomValues(new Uint8Array(n)), b => b.toString(16).padStart(2, '0')).join('');
   const safely = f => { try { return f(); } catch (e) { errors++; } };
   const R = (v, d = 0) => { const k = 10 ** d; return Math.round((+v || 0) * k) / k; };
   const xy = i => [i % W, (i / W) | 0];
   const rec = random(16), opened = performance.now();
-  let errors = 0, events = [], size = 0, waiting = [], busy = false, lost = false, began = false, lastSend = opened, lastState = -1e9, lastMap = -1e9;
+  let errors = 0, events = [], size = 0, waiting = [], busy = false, lost = false, began = false, lastSend = opened, lastState = -1e9, lastMap = -1e9, lastWorld = -1e9;
 
   // ---------- what was going on ----------
   // Other people's names are left out: they are "player 2". AI players keep theirs, which say how good they are.
@@ -112,6 +114,16 @@
     return { x, y, ground: GROUND[biome[i]] || '', owner: ownerAt(i), ...(b && { has: b.type }), ...(depositOf[i] >= 0 && deposits[depositOf[i]] && { on: deposits[depositOf[i]].type }),
       ...(home && { away: R(Math.hypot(home.lx - x, home.ly - y) - radius(home)) }), round: close.map(([far, d, k]) => ({ ...deposit(d, k), far: R(far) })) };
   }
+  function world() {                               // [who, tiles, people, countries], the biggest first
+    const all = new Map();
+    for (const C of game.countries) {
+      if (!C.alive || !C.tiles || C.player >= SYS) continue;
+      const a = all.get(C.player) || [who(C.player), 0, 0, 0];
+      a[1] += C.tiles; a[2] += C.people; a[3]++;
+      all.set(C.player, a);
+    }
+    return [...all.values()].sort((a, b) => b[1] - a[1]).map(a => [a[0], a[1], R(a[2]), a[3]]);
+  }
   const buildings = () => game.buildings.filter(b => owner[b.i] === ME + 1).map(b => [b.type, ...xy(b.i), b.up || 1]);
 
   // ---------- writing it down ----------
@@ -191,7 +203,7 @@
     const t = prompt('Why did you just do that? (or: what are you planning?)');
     if (t && t.trim()) safely(() => { add('why', { text: t.trim().slice(0, 1000), sit: situation() }); pack(); send(); });
   });
-  document.body.appendChild(el);
+  if (key) document.body.appendChild(el);          // (only with the owner's link)
   mark();
 
   const ready = () => game.started && !picking && (NET.role === 'guest' ? !!NET.debug.joinedAt : !noSave) && myCountries(ME).length > 0;
@@ -210,6 +222,7 @@
       lastState = now; if (map) lastMap = now;
       add('state', { ...(game.over && { over: 1 }), ...(errors && { errors }), sit: situation(), ...(map && { buildings: buildings() }) });
     }
+    if (!document.hidden && now - lastWorld > WORLD * 1000) { lastWorld = now; add('world', { all: world() }); }
     if (now - lastSend > SEND * 1000) { pack(); if (waiting.length) send(); else lastSend = now; }
   }), 1000);
   document.addEventListener('visibilitychange', () => { if (began) safely(() => { add(document.hidden ? 'away' : 'back'); if (document.hidden) leave(); }); });
