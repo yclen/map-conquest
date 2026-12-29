@@ -337,7 +337,7 @@ A big gun. Shoots nearby enemy weapons and cities by itself. Uses iron.
 <a id="turret"></a>
 ## Gun turret
 
-Shoots enemy soldiers who come near. Uses iron.
+Shoots enemy soldiers who come near.
 
 - **Defined in:** `ITEMS.turret` in `prototype/items.js`
 - **Unlocks at:** 400 people

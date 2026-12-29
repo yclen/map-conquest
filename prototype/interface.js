@@ -319,8 +319,6 @@ function turretPanel(b, c) {
     <button class="upg-go" data-act="upgrade">${label}</button>`}
   </div>`;
 }
-// how many soldiers a country's iron pays a turret to shoot, in round numbers
-const ironShoots = (L, c) => +((c.res.iron || 0) / (L.iron ?? CFG.turret.iron)).toPrecision(2);
 // how many hits are left before it falls, in mortar shells for a weapon (see WEAPONS.shell.weaponHits), and out of how many
 function hitsLeft(b) {
   const hp = hpOf(b), per = isMilitary(b) ? Math.ceil(hp / CFG.weapons.shell.weaponHits) : 1;
@@ -531,16 +529,14 @@ function cardBuilding(b, ui) {
       break;
     }
     case 'turret': {
-      const firing = b.fire != null && game.time - b.fire < 0.6, L = turLv(b), own = isMine(b.i), iron = c.res.iron || 0, off = own && iron < 1;
-      hero('Status', off ? 'Off: no iron' : firing ? (L.stops ? 'Holding off an attack' : 'Firing') : 'Watching', off || firing ? 'r' : 'g');
-      if (L.stops) raw(`<div class="iwall${off ? ' off' : ''}">${off ? 'Troops can get through until you have iron' : `No troops can take ${own ? 'your' : 'their'} land in its ring`}</div>`);
-      else if (own) row('Your iron can stop', `about ${fmtNum(ironShoots(L, c))} soldiers`);
+      const firing = b.fire != null && game.time - b.fire < 0.6, L = turLv(b), own = isMine(b.i);
+      hero('Status', firing ? (L.stops ? 'Holding off an attack' : 'Firing') : 'Watching', firing ? 'r' : 'g');
+      if (L.stops) raw(`<div class="iwall">No troops can take ${own ? 'your' : 'their'} land in its ring</div>`);
       row('Ring', `${L.range} tiles`);
       row('Guns down', turretPower(L));
-      if (L.stops && own) row('Iron', `${L.ironSec} a second while firing${off ? '' : ` · ${secs(iron / L.ironSec)} left`}`);
       row('Soldiers stopped', fmtNum(Math.floor(b.killed || 0)));
-      if (L.stops) note('Beaten only by a mortar shell, a missile, a nuclear bomb, or running out of iron. Air defense nearby protects it from shells and missiles.');
-      else note(`While it fires, enemy soldiers take ${L.slow} times as long to cross its ring. ${L.iron ?? CFG.turret.iron} iron per soldier: out of iron, it falls silent and slows no one.`);
+      if (L.stops) note('Beaten only by a mortar shell, a missile or a nuclear bomb. Air defense nearby protects it from shells and missiles.');
+      else note(`While it fires, enemy soldiers take ${L.slow} times as long to cross its ring.`);
       if (own) raw(turretPanel(b, c));
       break;
     }
@@ -785,10 +781,9 @@ function compactCard(o) {
         break;
       }
       case 'turret': {
-        const firing = b.fire != null && game.time - b.fire < 0.6, L = turLv(b), nx = CFG.turret.levels[(b.lvl || 0) + 1], off = mine && (c.res.iron || 0) < 1;
-        stat(off || firing ? 'warn' : 'check', off ? 'Off: no iron' : firing ? (L.stops ? 'Under attack' : 'Firing') : 'Watching', off || firing ? 'r' : 'g');
-        if (L.stops) { if (!off) stat('', 'No troops get past', 'a'); }
-        else if (mine && !off) stat('person', `Can stop ${kNum(ironShoots(L, c))}`);
+        const firing = b.fire != null && game.time - b.fire < 0.6, L = turLv(b), nx = CFG.turret.levels[(b.lvl || 0) + 1];
+        stat(firing ? 'warn' : 'check', firing ? (L.stops ? 'Under attack' : 'Firing') : 'Watching', firing ? 'r' : 'g');
+        if (L.stops) stat('', 'No troops get past', 'a');
         stat('range', `${L.range} tiles`);
         if (mine && nx) {
           if (peakOf(PID) < nx.unlock) stat('clock', `${nx.name} at ${fmtNum(nx.unlock)} people`, 'd');
@@ -2399,7 +2394,7 @@ function updateHoverTip() {
   } else if (bdef.gun) {
     const T = CFG.turret, L0 = T.levels[0];
     html += `<div class="g">Guns down enemy soldiers within ${L0.range} tiles: ${turretPower(L0)}</div>`;
-    html += `<div class="d">Fires by itself at an attack's front · soldiers cross its reach ${L0.slow} times as slowly · ${T.iron} iron per soldier · upgrades to ${T.levels.slice(1).map(l => `${l.name} (${l.stops ? 'no troops get past' : `${Math.round(l.pct * 100)}%/s`}, ${l.range} tiles)`).join(' and ')}</div>`;
+    html += `<div class="d">Fires by itself at an attack's front · soldiers cross its reach ${L0.slow} times as slowly · upgrades to ${T.levels.slice(1).map(l => `${l.name} (${l.stops ? 'no troops get past' : `${Math.round(l.pct * 100)}%/s`}, ${l.range} tiles)`).join(' and ')}</div>`;
   } else if (bdef.defense) {
     const A = CFG.airDefense;
     html += `<div class="g">Covers everything within ${A.range} tiles</div>`;

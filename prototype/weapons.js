@@ -635,7 +635,7 @@ function yourMortars() {
   }
 }
 // Gun turrets: each one guns down the soldiers of one enemy push at a time whose front (the ground it took in its last
-// step) is within its range, paying a little iron per soldier. Yours shoot other players' pushes that have been
+// step) is within its range. Shooting is free. Yours shoot other players' pushes that have been
 // taking your land. A truce holds their fire.
 const turLv = b => CFG.turret.levels[Math.min(b.lvl || 0, CFG.turret.levels.length - 1)];
 const turretRange = b => turLv(b).range;
@@ -658,7 +658,6 @@ function frontNear(w, bx, by, R) {
   return best;
 }
 function gunStep(dt) {
-  const T = CFG.turret;
   for (const b of game.buildings) {
     if (b.type !== 'turret') continue;
     const bx = b.i % W + 0.5, by = ((b.i / W) | 0) + 0.5, L = turLv(b);
@@ -673,11 +672,9 @@ function gunStep(dt) {
       if ((at = frontNear(w, bx, by, L.range))) { tgt = w; break; }
     }
     if (!tgt) continue;
-    const C = countryAt(b.i), per = L.iron ?? T.iron;
-    if (!C || C.res.iron < (L.stops ? L.ironSec * dt : 0.01)) continue;
-    // (short of iron for all it could hit, it shoots as many as it can pay for)
-    const kill = Math.min(tgt.budget, turretRate(L, tgt.budget) * dt, L.stops ? Infinity : C.res.iron / per);
-    C.res.iron = Math.max(0, C.res.iron - (L.stops ? L.ironSec * dt : kill * per)); b.killed = (b.killed || 0) + kill;
+    if (!countryAt(b.i)) continue;
+    const kill = Math.min(tgt.budget, turretRate(L, tgt.budget) * dt);
+    b.killed = (b.killed || 0) + kill;
     tgt.budget -= kill;
     // one number a second: the soldiers this turret shot in that second
     if (b.fire == null || game.time - b.fire > 0.5) { b.acc = 0; b.accT = game.time; }   // (a new burst starts its own count)
@@ -691,7 +688,7 @@ function gunStep(dt) {
 }
 // ground within reach of a turret of the side that holds tile i: attackers take `slow` x as long to take it, the
 // strongest turret in reach counting (0: no turret slows it). Only a turret that is shooting slows them: one that
-// fired within the last CFG.turret.hold seconds. One out of iron, at peace or with no attack in reach doesn't.
+// fired within the last CFG.turret.hold seconds. One at peace or with no attack in reach doesn't.
 // (guns = the turrets, gathered once per step)
 const turretsNow = () => game.buildings.filter(b => b.type === 'turret');
 function underGuns(i, guns) {
@@ -706,9 +703,9 @@ function underGuns(i, guns) {
   }
   return slow;
 }
-// a Fortress turret with iron: no one takes its owner's land in its reach (pushes, settlers, land cut off). The turret
+// a Fortress turret: no one takes its owner's land in its reach (pushes, settlers, land cut off). The turret
 // that holds tile i that way, or null. (forts = those turrets, gathered once: fortsNow)
-const fortsNow = () => game.buildings.filter(b => b.type === 'turret' && turLv(b).stops && owner[b.i] && (countryAt(b.i)?.res.iron || 0) >= 1);
+const fortsNow = () => game.buildings.filter(b => b.type === 'turret' && turLv(b).stops && owner[b.i] && countryAt(b.i));
 function fortHolds(i, forts = fortsNow()) {
   const side = owner[i];
   if (!side || !forts.length) return null;

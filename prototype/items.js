@@ -276,7 +276,7 @@ const ITEMS = {
   },
   turret: {
     name: 'Gun turret', short: 'Turret', group: 'Military', code: 14, color: '#6f7a4a',
-    desc: 'Shoots enemy soldiers who come near. Uses iron.',
+    desc: 'Shoots enemy soldiers who come near.',
     howTo: () => `Guns down ${Math.round(CFG.turret.levels[0].pct * 100)}% of an enemy push every second while it is in reach, and slows it to a crawl there. Upgrade it on its card.`,
     unlock: 400, cost: { base: { stone: 20, iron: 400 } }, gun: true, copyable: true,   // (a copy starts at level 1)
     pictures: { base: { card: 'turret', map: ['turretBase', 'turretBase2', 'turretBase3'], top: ['turretGun', 'turretGun2', 'turretGun3'],
